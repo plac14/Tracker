@@ -1,0 +1,3331 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serie &amp; Film Tracker Pro — Classifica, Rewatch &amp; Watchlist</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --bg-elev: #121722;
+    --bg-card: #161d2b;
+    --bg-hover: #1c2536;
+    --border: #253047;
+    --border-bright: #344463;
+    --text: #e6ecf5;
+    --text-muted: #8b9bb4;
+    --text-dim: #5c6c87;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.15);
+    --gold: #f59e0b;
+    --gold-bg: rgba(245, 158, 11, 0.14);
+    --silver: #cbd5e1;
+    --silver-bg: rgba(203, 213, 225, 0.12);
+    --bronze: #d97706;
+    --bronze-bg: rgba(217, 119, 6, 0.14);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.14);
+    --purple: #a855f7;
+    --purple-bg: rgba(168, 85, 247, 0.14);
+    --cyan: #06b6d4;
+    --cyan-bg: rgba(6, 182, 212, 0.14);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--text);
+  }
+
+  .app-shell {
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 20px 24px 64px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 44px; height: 44px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.5px;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.3);
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Section Switcher */
+  .section-switch {
+    display: inline-flex;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .section-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 15px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .section-btn:hover { color: var(--text); }
+  .section-btn.active {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(37, 99, 235, 0.35);
+  }
+  .section-pill-cnt {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+  }
+
+  .topbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 12.5px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-hover); border-color: var(--border-bright); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .btn-primary:hover { background: #2563eb; border-color: #2563eb; }
+  .btn-success {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+    font-weight: 600;
+  }
+  .btn-success:hover { background: rgba(16, 185, 129, 0.25); }
+  .btn-danger { color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+  .btn-danger:hover { background: var(--red-bg); border-color: var(--red); }
+  .btn-sm { padding: 5px 9px; font-size: 12px; }
+  .btn-xs { padding: 3px 7px; font-size: 11px; border-radius: 6px; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .readonly-banner {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fde68a;
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Stats strip */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 15px;
+  }
+  .stat-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+  }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* Tabs */
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 11px;
+  }
+  .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13.5px;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--bg-elev); }
+  .tab-btn.active {
+    background: var(--accent-soft);
+    border-color: rgba(59, 130, 246, 0.45);
+    color: #93c5fd;
+  }
+  .tab-count {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    color: var(--text-muted);
+  }
+  .tab-btn.active .tab-count {
+    background: rgba(59,130,246,0.28);
+    color: #dbeafe;
+  }
+
+  /* Controls / Filters */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .input-ctrl, .select-ctrl {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 11px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .input-ctrl:focus, .select-ctrl:focus { border-color: var(--accent); }
+  .search-wrap {
+    flex: 1 1 220px;
+    min-width: 190px;
+    position: relative;
+  }
+  .search-wrap input { width: 100%; padding-left: 12px; }
+
+  .platform-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill:hover { border-color: var(--border-bright); color: var(--text); }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .banner-info {
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    color: #bfdbfe;
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Pagination */
+  .pagination-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin: 10px 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .pagination-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+
+  /* Ranked List */
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rank-row {
+    display: grid;
+    grid-template-columns: 112px minmax(220px, 1.3fr) minmax(240px, 1.4fr) 165px 100px;
+    align-items: center;
+    gap: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .movie-row {
+    grid-template-columns: 112px minmax(240px, 1.6fr) 140px 145px 96px;
+  }
+  .rank-row:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-bright);
+  }
+  .rank-row.dragging {
+    opacity: 0.45;
+    border-style: dashed;
+  }
+  .rank-row.drag-over-top { border-top: 3px solid var(--accent); }
+  .rank-row.drag-over-bottom { border-bottom: 3px solid var(--accent); }
+  .rank-row.podium-1 {
+    border-color: rgba(245, 158, 11, 0.55);
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.10), var(--bg-card) 35%);
+  }
+  .rank-row.podium-2 {
+    border-color: rgba(203, 213, 225, 0.45);
+    background: linear-gradient(90deg, rgba(203, 213, 225, 0.08), var(--bg-card) 35%);
+  }
+  .rank-row.podium-3 {
+    border-color: rgba(217, 119, 6, 0.45);
+    background: linear-gradient(90deg, rgba(217, 119, 6, 0.08), var(--bg-card) 35%);
+  }
+
+  .rank-pos-col {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .drag-handle {
+    cursor: grab;
+    color: var(--text-dim);
+    padding: 4px 2px;
+    user-select: none;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .drag-handle:hover { color: var(--text); }
+  .drag-handle.disabled { opacity: 0.25; cursor: not-allowed; }
+  .rank-badge {
+    min-width: 42px;
+    height: 31px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .rank-badge:hover { border-color: var(--accent); color: #93c5fd; }
+  .podium-1 .rank-badge { background: var(--gold-bg); border-color: var(--gold); color: #fcd34d; }
+  .podium-2 .rank-badge { background: var(--silver-bg); border-color: var(--silver); color: #f1f5f9; }
+  .podium-3 .rank-badge { background: var(--bronze-bg); border-color: var(--bronze); color: #fdba74; }
+
+  .move-arrows {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .move-arrows button {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 9px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+  .move-arrows button:hover:not(:disabled) {
+    color: var(--text);
+    background: rgba(255,255,255,0.08);
+  }
+  .move-arrows button:disabled { opacity: 0.2; cursor: default; }
+
+  /* Main info */
+  .series-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .series-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 5px;
+    align-items: center;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .plat-netflix { background: rgba(229, 9, 20, 0.16); border-color: rgba(229, 9, 20, 0.35); color: #fca5a5; }
+  .plat-max { background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.38); color: #d8b4fe; }
+  .plat-prime { background: rgba(6, 182, 212, 0.16); border-color: rgba(6, 182, 212, 0.38); color: #67e8f9; }
+  .plat-disney { background: rgba(59, 130, 246, 0.16); border-color: rgba(59, 130, 246, 0.38); color: #93c5fd; }
+  .plat-apple { background: rgba(226, 232, 240, 0.14); border-color: rgba(226, 232, 240, 0.3); color: #e2e8f0; }
+  .plat-paramount { background: rgba(14, 165, 233, 0.16); border-color: rgba(14, 165, 233, 0.38); color: #7dd3fc; }
+  .plat-sky { background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.38); color: #fdba74; }
+  .plat-other { background: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.3); color: #cbd5e1; }
+
+  .st-conclusa { background: var(--green-bg); color: #6ee7b7; border-color: rgba(16,185,129,0.3); }
+  .st-incorso { background: var(--cyan-bg); color: #67e8f9; border-color: rgba(6,182,212,0.3); }
+  .st-cancellata { background: var(--red-bg); color: #fca5a5; border-color: rgba(239,68,68,0.3); }
+  .st-miniserie { background: var(--purple-bg); color: #d8b4fe; border-color: rgba(168,85,247,0.3); }
+  .st-warn { background: var(--gold-bg); color: #fcd34d; border-color: rgba(245,158,11,0.4); }
+
+  .prio-A { background: var(--gold-bg); color: #fcd34d; border-color: rgba(245,158,11,0.5); }
+  .prio-B { background: var(--green-bg); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+  .prio-C { background: var(--accent-soft); color: #93c5fd; border-color: rgba(59,130,246,0.45); }
+  .prio-D { background: rgba(148,163,184,0.14); color: #cbd5e1; border-color: rgba(148,163,184,0.35); }
+  .prio-E { background: var(--red-bg); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+
+  /* Season Rewatch Pills */
+  .seasons-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .season-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.12s;
+  }
+  .season-chip:hover { border-color: var(--accent); color: var(--text); }
+  .season-chip.rw-2 { background: rgba(59, 130, 246, 0.18); border-color: rgba(59, 130, 246, 0.5); color: #bfdbfe; }
+  .season-chip.rw-3 { background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
+  .season-chip.rw-high { background: rgba(168, 85, 247, 0.22); border-color: rgba(168, 85, 247, 0.6); color: #e9d5ff; }
+  .season-add-btn {
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px dashed var(--border-bright);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .season-add-btn:hover { color: var(--text); border-color: var(--accent); }
+  .seasons-summary {
+    font-size: 11px;
+    color: var(--text-dim);
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  /* Rating block */
+  .rating-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+    cursor: pointer;
+  }
+  .tier-badge {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+    border: 1px solid transparent;
+  }
+  .tier-S { background: var(--gold-bg); color: #fcd34d; border-color: rgba(245,158,11,0.5); }
+  .tier-A { background: var(--green-bg); color: #6ee7b7; border-color: rgba(16,185,129,0.5); }
+  .tier-B { background: var(--accent-soft); color: #93c5fd; border-color: rgba(59,130,246,0.5); }
+  .tier-C { background: rgba(148,163,184,0.14); color: #cbd5e1; border-color: rgba(148,163,184,0.35); }
+  .tier-D { background: var(--red-bg); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+  .tier-none { background: rgba(255,255,255,0.04); color: var(--text-dim); border-color: var(--border); }
+
+  .score-pill {
+    min-width: 52px;
+    text-align: center;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    font-weight: 800;
+    font-size: 13.5px;
+  }
+  .score-pill.empty { color: var(--text-dim); font-weight: 600; }
+  .mini-bars {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 18px;
+  }
+  .mini-bar {
+    width: 4px;
+    background: var(--accent);
+    border-radius: 2px;
+    opacity: 0.85;
+  }
+
+  .row-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  /* Watchlist Kanban & Grid */
+  .kanban-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .kanban-col {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+  .kanban-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .wl-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 12px;
+    margin-bottom: 9px;
+    transition: border-color 0.15s;
+  }
+  .wl-card:last-child { margin-bottom: 0; }
+  .wl-card:hover { border-color: var(--border-bright); }
+  .wl-card-title { font-weight: 700; font-size: 14px; margin-bottom: 5px; }
+  .wl-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+  }
+
+  /* Radar & Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 14px;
+  }
+  .info-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .info-card.urgent {
+    border-color: rgba(245, 158, 11, 0.5);
+    background: linear-gradient(180deg, rgba(245,158,11,0.08), var(--bg-card) 45%);
+  }
+
+  .progress-track {
+    height: 6px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+  }
+
+  /* Stats tab */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 16px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 145px 1fr 64px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    font-size: 12.5px;
+  }
+  .bar-bg {
+    height: 10px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fg {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 680px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-bright);
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-header h2 { margin: 0; font-size: 18px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+  .slider-row {
+    display: grid;
+    grid-template-columns: 150px 1fr 42px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+  .modal-seasons-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .modal-season-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: #1e293b;
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    font-size: 13px;
+    z-index: 200;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Genre badges & modal checkboxes */
+  .genre-badge {
+    background: rgba(139, 92, 246, 0.13);
+    border-color: rgba(139, 92, 246, 0.34);
+    color: #c4b5fd;
+  }
+  .genre-checks-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .genre-check-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.14s ease;
+  }
+  .genre-check-pill:hover {
+    border-color: var(--border-bright);
+    color: var(--text);
+  }
+  .genre-check-pill input[type="checkbox"] {
+    accent-color: var(--accent);
+    margin: 0;
+    cursor: pointer;
+  }
+  .genre-check-pill:has(input:checked) {
+    background: var(--accent-soft);
+    border-color: rgba(59, 130, 246, 0.55);
+    color: #dbeafe;
+    font-weight: 600;
+  }
+
+  /* Compact / Sintetica Toggle (tick button) */
+  .compact-toggle {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+  }
+  .compact-toggle:hover {
+    border-color: var(--border-bright);
+    color: var(--text);
+  }
+  .compact-toggle input {
+    display: none;
+  }
+  .compact-tick {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-bright);
+    background: var(--bg);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    line-height: 1;
+    color: transparent;
+    transition: all 0.15s ease;
+  }
+  .compact-toggle.active {
+    background: var(--accent-soft);
+    border-color: rgba(59, 130, 246, 0.55);
+    color: #93c5fd;
+  }
+  .compact-toggle.active .compact-tick {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Edit icon label swap */
+  .btn-edit-row .btn-edit-icon { display: none; }
+  .short-only { display: none; }
+
+  /* ==================== COMPACT / SINTETICA MODE ==================== */
+  .app-shell.compact-mode .rank-list { gap: 5px; }
+  .app-shell.compact-mode .rank-row {
+    grid-template-columns: 76px minmax(200px, 1.5fr) auto auto auto;
+    padding: 6px 12px;
+    gap: 10px;
+    border-radius: 9px;
+  }
+  .app-shell.compact-mode .movie-row {
+    grid-template-columns: 76px minmax(200px, 1.5fr) auto auto;
+  }
+  .app-shell.compact-mode .move-arrows,
+  .app-shell.compact-mode .mini-bars,
+  .app-shell.compact-mode .seasons-wrap,
+  .app-shell.compact-mode .rank-row .series-meta,
+  .app-shell.compact-mode .rank-row .st-warn,
+  .app-shell.compact-mode .tier-badge,
+  .app-shell.compact-mode .movie-row .item-sub-col,
+  .app-shell.compact-mode .series-meta .plat-netflix,
+  .app-shell.compact-mode .series-meta .plat-max,
+  .app-shell.compact-mode .series-meta .plat-prime,
+  .app-shell.compact-mode .series-meta .plat-disney,
+  .app-shell.compact-mode .series-meta .plat-apple,
+  .app-shell.compact-mode .series-meta .plat-paramount,
+  .app-shell.compact-mode .series-meta .plat-sky,
+  .app-shell.compact-mode .series-meta .plat-other,
+  .app-shell.compact-mode .series-meta .genre-badge,
+  .app-shell.compact-mode .series-notes-inline,
+  .app-shell.compact-mode .series-bookmark-badge,
+  .app-shell.compact-mode .series-prod-badge,
+  .app-shell.compact-mode .series-director-inline,
+  .app-shell.compact-mode .movie-lastwatched-badge,
+  .app-shell.compact-mode .movie-rw-single,
+  .app-shell.compact-mode .long-only,
+  .app-shell.compact-mode .wl-notes,
+  .app-shell.compact-mode .wl-progress,
+  .app-shell.compact-mode .wl-warn {
+    display: none !important;
+  }
+  .app-shell.compact-mode .short-only { display: inline; }
+  .app-shell.compact-mode .rank-badge {
+    min-width: 36px;
+    height: 26px;
+    font-size: 12px;
+  }
+  .app-shell.compact-mode .series-title {
+    font-size: 13.5px;
+    gap: 6px;
+  }
+  .app-shell.compact-mode .series-meta {
+    margin-top: 2px;
+    gap: 4px;
+  }
+  .app-shell.compact-mode .badge {
+    font-size: 10.5px;
+    padding: 1px 6px;
+  }
+  .app-shell.compact-mode .seasons-summary {
+    margin-top: 0;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .app-shell.compact-mode .score-pill {
+    min-width: 44px;
+    padding: 3px 6px;
+    font-size: 12.5px;
+  }
+  .app-shell.compact-mode .tier-badge {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .app-shell.compact-mode .btn-edit-row {
+    padding: 4px 8px;
+  }
+  .app-shell.compact-mode .btn-edit-row .btn-edit-label { display: none; }
+  .app-shell.compact-mode .btn-edit-row .btn-edit-icon { display: inline; font-size: 13px; }
+  .app-shell.compact-mode .wl-card {
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+  .app-shell.compact-mode .wl-card-title { font-size: 13px; margin-bottom: 3px; }
+  .app-shell.compact-mode .wl-card-actions { margin-top: 6px; }
+  .app-shell.compact-mode .info-card { padding: 10px 12px; }
+
+
+  /* Cloud Sync UI */
+  .cloud-btn.cloud-unconfigured {
+    border-color: rgba(245, 158, 11, 0.5);
+    background: rgba(245, 158, 11, 0.12);
+    color: #fde68a;
+  }
+  .cloud-btn.cloud-ok {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.12);
+    color: #6ee7b7;
+  }
+  .cloud-btn.cloud-saving {
+    border-color: rgba(59, 130, 246, 0.5);
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+  }
+  .cloud-btn.cloud-error {
+    border-color: rgba(239, 68, 68, 0.55);
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+  }
+  .cloud-notice-bar {
+    background: rgba(59, 130, 246, 0.11);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #bfdbfe;
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 980px) {
+    .app-shell { padding: 14px 12px 54px; }
+    .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    .rank-row, .movie-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .rating-box, .row-actions { justify-content: flex-start; }
+    .form-grid { grid-template-columns: 1fr; }
+    .app-shell.compact-mode .rank-row,
+    .app-shell.compact-mode .movie-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas:
+        "pos main rating"
+        "pos sub actions";
+      gap: 2px 8px;
+      padding: 7px 10px;
+      align-items: center;
+    }
+    .app-shell.compact-mode .movie-row {
+      grid-template-columns: auto 1fr auto auto;
+      grid-template-areas: "pos main rating actions";
+    }
+    .app-shell.compact-mode .rank-pos-col { grid-area: pos; }
+    .app-shell.compact-mode .item-main-col { grid-area: main; min-width: 0; }
+    .app-shell.compact-mode .item-sub-col { grid-area: sub; }
+    .app-shell.compact-mode .rating-box { grid-area: rating; justify-content: flex-end; }
+    .app-shell.compact-mode .row-actions { grid-area: actions; justify-content: flex-end; }
+    .app-shell.compact-mode .seasons-summary { font-size: 10.5px; }
+    .compact-toggle { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" id="brandLogo">SF</div>
+      <div>
+        <h1>Serie &amp; Film Tracker Pro</h1>
+        <p id="brandSubtitle">Archivio Unificato · Rewatch · Watchlist · Cloud Sync</p>
+      </div>
+    </div>
+
+    <div class="section-switch" id="sectionSwitch">
+      <button class="section-btn active" id="secBtnTv" onclick="switchSection('tv')">
+        Serie TV <span class="section-pill-cnt" id="cntBadgeTv">0</span>
+      </button>
+      <button class="section-btn" id="secBtnMovies" onclick="switchSection('movies')">
+        Film <span class="section-pill-cnt" id="cntBadgeMovies">0</span>
+      </button>
+    </div>
+
+    <div class="topbar-actions" id="topbarActions"></div>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSONFile(event)">
+  </header>
+
+  <div id="readonlyNotice"></div>
+  <div id="cloudNotice"></div>
+  <section class="stats-strip" id="statsStrip"></section>
+  <nav class="tabs-bar" id="tabsBar"></nav>
+  <main id="mainContent"></main>
+</div>
+
+<!-- Detail / Edit Modal -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Modifica</h2>
+      <button class="btn btn-sm" onclick="closeEditModal()">Chiudi ✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Sync Modal -->
+<div class="modal-backdrop" id="syncModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Sincronia Rapida PC ↔ Telefono</h2>
+      <button class="btn btn-sm" onclick="closeSyncModal()">Chiudi ✕</button>
+    </div>
+    <p style="color:var(--text-muted); margin-top:0;">
+      I dati si salvano in automatico nel browser locale. Per avere la sicurezza fisica come Excel, usa <strong>Salva HTML</strong> oppure copia/incolla il backup JSON qui sotto.
+    </p>
+    <div class="form-group full" style="margin-bottom:12px;">
+      <label>Dati JSON attuali / Da importare</label>
+      <textarea id="syncTextarea" class="input-ctrl" rows="9" style="font-family:monospace; font-size:11.5px;"></textarea>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="copySyncText()">Copia JSON negli appunti</button>
+      <button class="btn" onclick="applySyncText()">Importa testo incollato</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cloud Sync Modal -->
+<div class="modal-backdrop" id="cloudModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>☁️ Sincronizzazione Automatica (GitHub Gist)</h2>
+      <button class="btn btn-sm" onclick="closeCloudModal()">Chiudi ✕</button>
+    </div>
+    <p style="color:var(--text-muted); margin-top:0; font-size:13px;">
+      Collega il tuo <strong>Secret Gist</strong> privato per sincronizzare automaticamente ogni modifica tra PC e telefono. I codici restano salvati solo dentro questo dispositivo.
+    </p>
+    <div id="cloudModalFeedback" style="display:none; padding:9px 12px; border-radius:8px; font-size:12.5px; margin-bottom:12px;"></div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Gist ID (puoi incollare anche il link intero, lo pulisco io)</label>
+        <input id="cg_gistId" class="input-ctrl" placeholder="es. a1b2c3d4e5f67890abcdef1234567890" autocomplete="off">
+      </div>
+      <div class="form-group full">
+        <label>Personal Access Token (inizia con ghp_)</label>
+        <div style="display:flex; gap:6px;">
+          <input id="cg_token" type="password" class="input-ctrl" style="flex:1;" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+          <button type="button" class="btn btn-sm" onclick="toggleCloudTokenVis()">Mostra</button>
+        </div>
+      </div>
+      <div class="form-group full">
+        <label>Nome file nel Gist</label>
+        <input id="cg_filename" class="input-ctrl" value="tracker_data.json" placeholder="tracker_data.json">
+      </div>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; justify-content:space-between;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-primary" onclick="saveAndSyncCloud()">Salva e Sincronizza</button>
+        <button type="button" class="btn" onclick="forcePushCloud()">Invia al Cloud ↑</button>
+        <button type="button" class="btn" onclick="forcePullCloud()">Scarica dal Cloud ↓</button>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm" onclick="disconnectCloud()">Scollega</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="embedded-config">
+window.APP_READ_ONLY = false;
+window.INITIAL_DATA = {"version": 2, "savedAt": 0, "tv": {"ranked": [], "watchlist": [], "dropped": []}, "movies": {"ranked": [], "watchlist": [], "dropped": []}};
+</script>
+
+<script>
+const STORAGE_KEY = "marco_media_tracker_v2";
+const COMPACT_KEY = "marco_media_compact_v1";
+const CLOUD_CFG_KEY = "marco_media_cloud_cfg_v1";
+const TV_PLATFORMS = ["Tutte", "Netflix", "Max (HBO)", "Prime Video", "Disney+", "Apple TV+", "Paramount+", "Sky", "Altro"];
+const MOVIE_PLATFORMS = ["Tutte", "Cinema", "Netflix", "Prime Video", "Disney+", "Max (HBO)", "Apple TV+", "Paramount+", "Sky", "Altro"];
+const PROD_STATUSES = ["Conclusa", "In corso", "Cancellata", "Miniserie"];
+const MOVIE_PRIORITIES = ["A", "B", "C", "D", "E"];
+const GENRE_PRESETS = [
+  "Azione", "Avventura", "Animazione / Anime", "Commedia", "Crime",
+  "Documentario", "Drammatico", "Fantasy", "Horror", "Mistero",
+  "Musical", "Post-apocalittico", "Romantico", "Sci-Fi", "Storico",
+  "Supereroi", "Thriller"
+];
+
+const IS_READ_ONLY = Boolean(window.APP_READ_ONLY);
+
+let state = loadState();
+let cloudCfg = loadCloudCfg();
+let cloudStatus = { state: (cloudCfg.gistId && cloudCfg.token) ? "syncing" : "unconfigured", text: "" };
+let cloudSaveTimer = null;
+let cloudSyncInFlight = false;
+let compactMode = loadCompactMode();
+let activeSection = "tv"; // "tv" | "movies"
+let activeTab = "ranked";
+
+let tvFilters = {
+  search: "",
+  platform: "Tutte",
+  prodStatus: "Tutte",
+  tier: "Tutti",
+  genre: "Tutti",
+  sortBy: "rank",
+  watchlistView: "kanban",
+  wlPlatform: "Tutte"
+};
+
+let movieFilters = {
+  search: "",
+  priority: "Tutte",
+  scoreFilter: "Tutti",
+  platform: "Tutte",
+  genre: "Tutti",
+  sortBy: "rank",
+  page: 1,
+  pageSize: 50
+};
+
+let dragSrcIndex = null;
+let dragSection = null;
+
+function loadState() {
+  if (IS_READ_ONLY) {
+    return structuredClone(window.INITIAL_DATA);
+  }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.version === 2 && parsed.tv && parsed.movies) {
+        const initTs = Number(window.INITIAL_DATA.savedAt || 0);
+        const localTs = Number(parsed.savedAt || 0);
+        if (initTs > localTs) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(window.INITIAL_DATA));
+          return structuredClone(window.INITIAL_DATA);
+        }
+        return parsed;
+      }
+    }
+  } catch (e) { console.error(e); }
+  return structuredClone(window.INITIAL_DATA);
+}
+
+function saveState(skipCloud) {
+  if (IS_READ_ONLY) return;
+  state.savedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (!skipCloud && cloudCfg.gistId && cloudCfg.token) {
+    scheduleCloudPush(1000);
+  }
+}
+
+function loadCompactMode() {
+  try {
+    return localStorage.getItem(COMPACT_KEY) === "1";
+  } catch (e) {
+    return false;
+  }
+}
+
+function toggleCompactMode() {
+  compactMode = !compactMode;
+  try {
+    localStorage.setItem(COMPACT_KEY, compactMode ? "1" : "0");
+  } catch (e) {}
+  applyCompactClass();
+  renderAll();
+  showToast(compactMode ? "Vista Sintetica attivata" : "Vista Completa ripristinata");
+}
+
+function applyCompactClass() {
+  const shell = document.getElementById("appShell");
+  if (shell) shell.classList.toggle("compact-mode", compactMode);
+}
+
+function getAllGenres(sec) {
+  const set = new Set(GENRE_PRESETS);
+  ["ranked", "watchlist", "dropped"].forEach(listName => {
+    (state[sec][listName] || []).forEach(item => {
+      (item.genres || []).forEach(g => {
+        if (g && g.trim()) set.add(g.trim());
+      });
+    });
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, "it"));
+}
+
+function renderGenreBadges(genres, compactLimit = 2) {
+  const arr = Array.isArray(genres) ? genres.filter(Boolean) : [];
+  if (!arr.length) return "";
+  const list = compactMode ? arr.slice(0, compactLimit) : arr;
+  let out = list.map(g => `<span class="badge genre-badge">${escapeHtml(g)}</span>`).join("");
+  if (compactMode && arr.length > compactLimit) {
+    out += `<span class="badge genre-badge">+${arr.length - compactLimit}</span>`;
+  }
+  return out;
+}
+
+function renderGenreSelectorHtml(selectedGenres) {
+  const current = Array.isArray(selectedGenres) ? selectedGenres.filter(Boolean) : [];
+  const lowerCurrent = current.map(g => g.toLowerCase());
+  const lowerPresets = GENRE_PRESETS.map(g => g.toLowerCase());
+  const customOnly = current.filter(g => !lowerPresets.includes(g.toLowerCase()));
+
+  return `
+    <div class="form-group full" style="background:var(--bg); padding:11px 12px; border-radius:10px; border:1px solid var(--border);">
+      <label style="margin-bottom:4px;">Generi (seleziona o aggiungi sotto)</label>
+      <div class="genre-checks-grid">
+        ${GENRE_PRESETS.map(g => {
+          const checked = lowerCurrent.includes(g.toLowerCase()) ? "checked" : "";
+          return `
+            <label class="genre-check-pill">
+              <input type="checkbox" class="genre-checkbox-input" value="${escapeHtml(g)}" ${checked}>
+              <span>${escapeHtml(g)}</span>
+            </label>
+          `;
+        }).join("")}
+      </div>
+      <div style="margin-top:9px;">
+        <input id="g_custom" class="input-ctrl" style="width:100%;" placeholder="Altri generi personalizzati (separati da virgola, es. Western, Sportivo)" value="${escapeHtml(customOnly.join(", "))}">
+      </div>
+    </div>
+  `;
+}
+
+function readGenresFromModal() {
+  const checked = Array.from(document.querySelectorAll(".genre-checkbox-input:checked")).map(el => el.value.trim());
+  const customRaw = (document.getElementById("g_custom")?.value || "").split(",").map(s => s.trim()).filter(Boolean);
+  const seen = new Set();
+  const result = [];
+  [...checked, ...customRaw].forEach(g => {
+    const key = g.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(g);
+    }
+  });
+  return result;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getPlatformClass(plat) {
+  const p = (plat || "").toLowerCase();
+  if (p.includes("netflix")) return "plat-netflix";
+  if (p.includes("max") || p.includes("hbo")) return "plat-max";
+  if (p.includes("prime")) return "plat-prime";
+  if (p.includes("disney")) return "plat-disney";
+  if (p.includes("apple")) return "plat-apple";
+  if (p.includes("paramount")) return "plat-paramount";
+  if (p.includes("sky")) return "plat-sky";
+  return "plat-other";
+}
+
+function getProdClass(st) {
+  if (st === "Conclusa") return "st-conclusa";
+  if (st === "In corso") return "st-incorso";
+  if (st === "Cancellata") return "st-cancellata";
+  return "st-miniserie";
+}
+
+function calcTotalViews(series) {
+  return (series.seasons || []).reduce((a, b) => a + b, 0);
+}
+
+function calcUniqueWatched(series) {
+  return (series.seasons || []).filter(v => v > 0).length;
+}
+
+function getRewatchRuleHint(series) {
+  const watched = calcUniqueWatched(series);
+  const total = series.totalSeasons || watched || 1;
+  const missing = total - watched;
+  if (missing > 0) {
+    if (series.prodStatus === "Conclusa" || total >= 5) {
+      return { type: "total", text: `Manca S${watched + 1}${total > watched + 1 ? "-" + total : ""} (${series.prodStatus === "Conclusa" ? "Stagione finale" : "S≥5"}) → Rewatch totale + nuove` };
+    }
+    return { type: "partial", text: `Manca S${watched + 1} → Rewatch S1-${watched} + S${watched + 1}` };
+  }
+  if (series.prodStatus === "In corso") {
+    if (total >= 4) {
+      return { type: "future-total", text: `In pari (${watched}/${total}). Prossima sarà S${total + 1} → Rewatch totale o attesa finale` };
+    }
+    return { type: "future-partial", text: `In pari (${watched}/${total}). Alla S${total + 1} → Rewatch S1-${total}` };
+  }
+  return null;
+}
+
+function getRadarItems() {
+  const updates = [];
+  const ongoing = [];
+  [...state.tv.ranked, ...state.tv.watchlist].forEach(s => {
+    const watched = calcUniqueWatched(s);
+    const total = s.totalSeasons || watched;
+    const isWatchlistPartial = state.tv.watchlist.some(w => w.id === s.id) && watched > 0;
+    const isRanked = state.tv.ranked.some(r => r.id === s.id);
+    if ((isRanked || isWatchlistPartial) && total > watched) {
+      updates.push({ series: s, list: isRanked ? "ranked" : "watchlist", watched, total, hint: getRewatchRuleHint(s) });
+    } else if (isRanked && s.prodStatus === "In corso") {
+      ongoing.push({ series: s, watched, total, hint: getRewatchRuleHint(s) });
+    }
+  });
+  return { updates, ongoing };
+}
+
+function renderTopbar() {
+  document.getElementById("cntBadgeTv").textContent = state.tv.ranked.length + state.tv.watchlist.length;
+  document.getElementById("cntBadgeMovies").textContent = state.movies.ranked.length + state.movies.watchlist.length;
+  document.getElementById("secBtnTv").classList.toggle("active", activeSection === "tv");
+  document.getElementById("secBtnMovies").classList.toggle("active", activeSection === "movies");
+  document.getElementById("brandLogo").textContent = activeSection === "tv" ? "TV" : "FL";
+
+  const actions = document.getElementById("topbarActions");
+  if (IS_READ_ONLY) {
+    actions.innerHTML = `
+      <span class="badge st-warn" style="font-size:12px; padding:5px 11px;">🔒 Modalità Sola Lettura</span>
+      <button class="btn" onclick="exportJSON()">Esporta JSON</button>
+    `;
+    const cn = document.getElementById("cloudNotice"); if (cn) cn.innerHTML = "";
+    document.getElementById("readonlyNotice").innerHTML = `
+      <div class="readonly-banner">
+        <span><strong>Copia condivisa in sola lettura:</strong> puoi esplorare classifiche, filtri, film, watchlist e statistiche senza rischiare di modificare o spostare nulla.</span>
+      </div>
+    `;
+  } else {
+    document.getElementById("readonlyNotice").innerHTML = "";
+    const addLabel = activeSection === "tv" ? "+ Nuova Serie" : "+ Nuovo Film";
+    const cloudMeta = getCloudBtnMeta();
+    actions.innerHTML = `
+      <button class="btn btn-primary" onclick="openNewModal()">${addLabel}</button>
+      <button id="cloudStatusBtn" class="btn cloud-btn ${cloudMeta.cls}" onclick="openCloudModal()" title="Impostazioni sincronizzazione Cloud (GitHub Gist)">${cloudMeta.label}</button>
+      <button class="btn" onclick="exportJSON()">Esporta JSON</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">Importa JSON</button>
+      <button class="btn btn-success" onclick="exportHtmlFile(false)" title="Scarica un backup HTML completo con i dati dentro">Backup HTML</button>
+      <button class="btn" onclick="exportHtmlFile(true)" title="Scarica una copia HTML in sola lettura da mandare agli amici">Copia Sola Lettura</button>
+      <button class="btn" onclick="openSyncModal()">JSON</button>
+      <button class="btn btn-danger btn-sm" onclick="resetToDefault()">Ripristina</button>
+    `;
+    const cloudNoticeEl = document.getElementById("cloudNotice");
+    if (cloudNoticeEl) {
+      if (!cloudCfg.gistId || !cloudCfg.token) {
+        const isEmpty = (state.tv.ranked.length + state.tv.watchlist.length + state.movies.ranked.length + state.movies.watchlist.length) === 0;
+        cloudNoticeEl.innerHTML = `
+          <div class="cloud-notice-bar">
+            <span><strong>${isEmpty ? 'Benvenuto nel Tracker Cloud!' : 'Cloud non ancora collegato:'}</strong> clicca <strong>☁️ Collega Cloud</strong> per inserire una sola volta Gist ID e Token${isEmpty ? ', poi usa <strong>Importa JSON</strong> se devi caricare la tua lista attuale' : ''}.</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-xs btn-primary" onclick="openCloudModal()">☁️ Collega Cloud</button>
+              ${isEmpty ? `<button class="btn btn-xs" onclick="document.getElementById('importFile').click()">Importa JSON</button>` : ''}
+            </div>
+          </div>
+        `;
+      } else {
+        cloudNoticeEl.innerHTML = "";
+      }
+    }
+  }
+}
+
+function switchSection(sec) {
+  activeSection = sec;
+  if (sec === "movies" && activeTab === "radar") activeTab = "ranked";
+  renderAll();
+}
+
+function switchTab(id) {
+  activeTab = id;
+  renderAll();
+}
+
+function renderStatsStrip() {
+  if (activeSection === "tv") {
+    const totalRanked = state.tv.ranked.length;
+    const uniqueSeasons = state.tv.ranked.reduce((acc, s) => acc + calcUniqueWatched(s), 0)
+                        + state.tv.watchlist.reduce((acc, s) => acc + calcUniqueWatched(s), 0);
+    const totalWatchSeasons = state.tv.ranked.reduce((acc, s) => acc + calcTotalViews(s), 0)
+                            + state.tv.watchlist.reduce((acc, s) => acc + calcTotalViews(s), 0);
+    const rewatchExtra = totalWatchSeasons - uniqueSeasons;
+    const radarCount = getRadarItems().updates.length;
+    const estHours = Math.round(totalWatchSeasons * 8 * 0.78);
+
+    document.getElementById("statsStrip").innerHTML = `
+      <div class="stat-card">
+        <div class="stat-label">Serie in Classifica</div>
+        <div class="stat-value">${totalRanked}</div>
+        <div class="stat-sub">${state.tv.watchlist.length} in watchlist · ${state.tv.dropped.length} abbandonate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Stagioni Viste (Uniche)</div>
+        <div class="stat-value">${uniqueSeasons}</div>
+        <div class="stat-sub">Media ${(uniqueSeasons / Math.max(totalRanked, 1)).toFixed(1)} stagioni/serie</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Visioni Totali (con Rewatch)</div>
+        <div class="stat-value" style="color:#93c5fd;">${totalWatchSeasons}</div>
+        <div class="stat-sub">+${rewatchExtra} stagioni riviste in rewatch</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ore Stimate Guardate</div>
+        <div class="stat-value">~${estHours} h</div>
+        <div class="stat-sub">Circa ${Math.round(estHours / 24)} giorni totali</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Da Aggiornare (Radar)</div>
+        <div class="stat-value" style="color:${radarCount > 0 ? '#fcd34d' : '#6ee7b7'};">${radarCount}</div>
+        <div class="stat-sub">Serie con nuove stagioni mancanti</div>
+      </div>
+    `;
+  } else {
+    const movies = state.movies.ranked;
+    const rated = movies.filter(m => m.score !== null && m.score !== undefined && !isNaN(m.score));
+    const avgScore = rated.length ? (rated.reduce((a, b) => a + Number(b.score), 0) / rated.length).toFixed(2) : "—";
+    const totalWatches = movies.reduce((acc, m) => acc + (Number(m.rewatches) || 1), 0);
+    const rwExtra = totalWatches - movies.length;
+    const prioAB = movies.filter(m => m.priority === "A" || m.priority === "B").length;
+    const withYear = movies.filter(m => m.year).length;
+
+    document.getElementById("statsStrip").innerHTML = `
+      <div class="stat-card">
+        <div class="stat-label">Film Visti in Archivio</div>
+        <div class="stat-value">${movies.length}</div>
+        <div class="stat-sub">${state.movies.watchlist.length} in watchlist · ${state.movies.dropped.length} abbandonati</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Film Votati</div>
+        <div class="stat-value">${rated.length}</div>
+        <div class="stat-sub">Media voti: ${avgScore}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Visioni Totali (con Rewatch)</div>
+        <div class="stat-value" style="color:#93c5fd;">${totalWatches}</div>
+        <div class="stat-sub">+${rwExtra} visioni extra in rewatch</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Fascia / Priorità A &amp; B</div>
+        <div class="stat-value" style="color:#6ee7b7;">${prioAB}</div>
+        <div class="stat-sub">${movies.filter(m => m.priority).length} film totali con fascia</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Film con Anno Noto</div>
+        <div class="stat-value">${withYear}</div>
+        <div class="stat-sub">Su ${movies.length} catalogati</div>
+      </div>
+    `;
+  }
+}
+
+function renderTabs() {
+  const compactToggleHtml = `
+    <label class="compact-toggle ${compactMode ? 'active' : ''}" title="Attiva/disattiva una grafica più compatta ed essenziale">
+      <input type="checkbox" ${compactMode ? 'checked' : ''} onchange="toggleCompactMode()">
+      <span class="compact-tick">✓</span>
+      <span>Vista Sintetica</span>
+    </label>
+  `;
+
+  if (activeSection === "tv") {
+    const radar = getRadarItems();
+    const tabs = [
+      { id: "ranked", label: "Classifica", count: state.tv.ranked.length },
+      { id: "watchlist", label: "Watchlist per Piattaforma", count: state.tv.watchlist.length },
+      { id: "radar", label: "Radar Rewatch & Nuove Stagioni", count: radar.updates.length },
+      { id: "dropped", label: "Abbandonate", count: state.tv.dropped.length },
+      { id: "stats", label: "Statistiche", count: "" }
+    ];
+    document.getElementById("tabsBar").innerHTML = tabs.map(t => `
+      <button class="tab-btn ${activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">
+        <span>${t.label}</span>
+        ${t.count !== "" ? `<span class="tab-count">${t.count}</span>` : ""}
+      </button>
+    `).join("") + compactToggleHtml;
+  } else {
+    const tabs = [
+      { id: "ranked", label: "Archivio & Classifica Film", count: state.movies.ranked.length },
+      { id: "watchlist", label: "Watchlist Film", count: state.movies.watchlist.length },
+      { id: "dropped", label: "Abbandonati", count: state.movies.dropped.length },
+      { id: "stats", label: "Statistiche Film", count: "" }
+    ];
+    document.getElementById("tabsBar").innerHTML = tabs.map(t => `
+      <button class="tab-btn ${activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">
+        <span>${t.label}</span>
+        ${t.count !== "" ? `<span class="tab-count">${t.count}</span>` : ""}
+      </button>
+    `).join("") + compactToggleHtml;
+  }
+}
+
+function renderAll() {
+  applyCompactClass();
+  renderTopbar();
+  renderStatsStrip();
+  renderTabs();
+  const main = document.getElementById("mainContent");
+  if (activeSection === "tv") {
+    if (activeTab === "ranked") main.innerHTML = renderTvRankedTab();
+    else if (activeTab === "watchlist") main.innerHTML = renderTvWatchlistTab();
+    else if (activeTab === "radar") main.innerHTML = renderTvRadarTab();
+    else if (activeTab === "dropped") main.innerHTML = renderTvDroppedTab();
+    else if (activeTab === "stats") main.innerHTML = renderTvStatsTab();
+  } else {
+    if (activeTab === "ranked") main.innerHTML = renderMoviesRankedTab();
+    else if (activeTab === "watchlist") main.innerHTML = renderMoviesWatchlistTab();
+    else if (activeTab === "dropped") main.innerHTML = renderMoviesDroppedTab();
+    else if (activeTab === "stats") main.innerHTML = renderMoviesStatsTab();
+  }
+}
+
+/* ==================== SERIE TV RENDERERS ==================== */
+function renderTvRankedTab() {
+  const isDefaultOrder = tvFilters.sortBy === "rank"
+    && tvFilters.search.trim() === ""
+    && tvFilters.platform === "Tutte"
+    && tvFilters.prodStatus === "Tutte"
+    && tvFilters.tier === "Tutti"
+    && tvFilters.genre === "Tutti";
+  const canDrag = !IS_READ_ONLY && isDefaultOrder;
+
+  let items = state.tv.ranked.map((s, idx) => ({ s, origIdx: idx }));
+
+  if (tvFilters.search.trim()) {
+    const q = tvFilters.search.trim().toLowerCase();
+    items = items.filter(x =>
+      x.s.title.toLowerCase().includes(q)
+      || (x.s.notes || "").toLowerCase().includes(q)
+      || (x.s.genres || []).some(g => g.toLowerCase().includes(q))
+    );
+  }
+  if (tvFilters.platform !== "Tutte") {
+    if (tvFilters.platform === "Altro") {
+      items = items.filter(x => !["Netflix","Max (HBO)","Prime Video","Disney+","Apple TV+","Paramount+","Sky"].some(p => x.s.platform.includes(p)));
+    } else {
+      items = items.filter(x => (x.s.platform || "").includes(tvFilters.platform));
+    }
+  }
+  if (tvFilters.prodStatus !== "Tutte") items = items.filter(x => x.s.prodStatus === tvFilters.prodStatus);
+  if (tvFilters.tier !== "Tutti") items = items.filter(x => x.s.tier === tvFilters.tier);
+  if (tvFilters.genre !== "Tutti") {
+    if (tvFilters.genre === "Senza") items = items.filter(x => !x.s.genres || x.s.genres.length === 0);
+    else items = items.filter(x => (x.s.genres || []).includes(tvFilters.genre));
+  }
+
+  if (tvFilters.sortBy === "score") items.sort((a, b) => (b.s.score || 0) - (a.s.score || 0));
+  else if (tvFilters.sortBy === "rewatch") items.sort((a, b) => calcTotalViews(b.s) - calcTotalViews(a.s));
+  else if (tvFilters.sortBy === "onlyRewatch") items = items.filter(x => (x.s.seasons || []).some(v => v > 1));
+
+  const tvGenres = getAllGenres("tv");
+
+  const controls = `
+    <div class="controls-bar">
+      <div class="search-wrap">
+        <input class="input-ctrl" type="text" placeholder="Cerca serie, genere o nota..." value="${escapeHtml(tvFilters.search)}" oninput="tvFilters.search=this.value; renderAllPreserveFocus(this);">
+      </div>
+      <select class="select-ctrl" onchange="tvFilters.platform=this.value; renderAll();">
+        ${TV_PLATFORMS.map(p => `<option value="${p}" ${tvFilters.platform===p?'selected':''}>Piattaforma: ${p}</option>`).join("")}
+      </select>
+      <select class="select-ctrl" onchange="tvFilters.genre=this.value; renderAll();">
+        <option value="Tutti" ${tvFilters.genre==="Tutti"?'selected':''}>Genere: Tutti</option>
+        <option value="Senza" ${tvFilters.genre==="Senza"?'selected':''}>Senza genere</option>
+        ${tvGenres.map(g => `<option value="${escapeHtml(g)}" ${tvFilters.genre===g?'selected':''}>${escapeHtml(g)}</option>`).join("")}
+      </select>
+      <select class="select-ctrl" onchange="tvFilters.prodStatus=this.value; renderAll();">
+        <option value="Tutte" ${tvFilters.prodStatus==="Tutte"?'selected':''}>Stato: Tutti</option>
+        ${PROD_STATUSES.map(st => `<option value="${st}" ${tvFilters.prodStatus===st?'selected':''}>${st}</option>`).join("")}
+      </select>
+      <select class="select-ctrl" onchange="tvFilters.tier=this.value; renderAll();">
+        <option value="Tutti" ${tvFilters.tier==="Tutti"?'selected':''}>Tier: Tutti</option>
+        ${["S","A","B","C","D"].map(t => `<option value="${t}" ${tvFilters.tier===t?'selected':''}>Tier ${t}</option>`).join("")}
+      </select>
+      <select class="select-ctrl" onchange="tvFilters.sortBy=this.value; renderAll();">
+        <option value="rank" ${tvFilters.sortBy==="rank"?'selected':''}>Ordine Classifica (Drag &amp; Drop)</option>
+        <option value="score" ${tvFilters.sortBy==="score"?'selected':''}>Ordina per Voto ↓</option>
+        <option value="rewatch" ${tvFilters.sortBy==="rewatch"?'selected':''}>Ordina per Stagioni Viste ↓</option>
+        <option value="onlyRewatch" ${tvFilters.sortBy==="onlyRewatch"?'selected':''}>Solo serie con Rewatch</option>
+      </select>
+      ${!isDefaultOrder ? `<button class="btn btn-sm" onclick="resetTvFilters()">Reset Filtri</button>` : ""}
+    </div>
+    ${!IS_READ_ONLY ? (!isDefaultOrder ? `
+      <div class="banner-info">
+        <span>Modalità filtro/ordinamento attiva: il <strong>Drag &amp; Drop</strong> è disattivato per evitare errori di posizione.</span>
+        <button class="btn btn-xs btn-primary" onclick="resetTvFilters()">Torna a Drag &amp; Drop</button>
+      </div>
+    ` : `
+      <div class="banner-info" style="background:rgba(255,255,255,0.03); border-color:var(--border); color:var(--text-muted);">
+        <span><strong>Suggerimenti rapidi:</strong> Trascina da ⋮⋮ per riordinare · Clicca su <strong>#</strong> per saltare subito a una posizione · Clicca su <strong>S1 ×2</strong> per aumentare i rewatch (Shift+click per ridurre).</span>
+      </div>
+    `) : ""}
+  `;
+
+  const rowsHtml = items.map(({ s, origIdx }) => {
+    const rankNum = origIdx + 1;
+    const podiumCls = rankNum === 1 ? "podium-1" : rankNum === 2 ? "podium-2" : rankNum === 3 ? "podium-3" : "";
+    const watchedCount = calcUniqueWatched(s);
+    const totalViews = calcTotalViews(s);
+    const missingSeasons = (s.totalSeasons || watchedCount) - watchedCount;
+
+    const seasonChips = (s.seasons || []).map((cnt, sIdx) => {
+      const rwCls = cnt === 2 ? "rw-2" : cnt === 3 ? "rw-3" : cnt >= 4 ? "rw-high" : "";
+      const clickAttr = IS_READ_ONLY ? "" : `onclick="bumpSeason(event, 'ranked', '${s.id}', ${sIdx})"`;
+      const titleAttr = IS_READ_ONLY ? "" : `title="Click: +1 rewatch · Shift+Click: -1"`;
+      return `<span class="season-chip ${rwCls}" ${titleAttr} ${clickAttr}>S${sIdx+1} ×${cnt}</span>`;
+    }).join("");
+
+    const c = s.criteria || { trama: s.score || 7, personaggi: s.score || 7, ritmo: s.score || 7, regia: s.score || 7 };
+    const barH = v => Math.max(3, Math.round((v / 10) * 18));
+
+    return `
+      <div class="rank-row ${podiumCls}"
+           draggable="${canDrag}"
+           data-idx="${origIdx}"
+           ${canDrag ? `ondragstart="handleDragStart(event, 'tv', ${origIdx})" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'tv', ${origIdx})" ondragend="handleDragEnd(event)"` : ""}>
+        <div class="rank-pos-col">
+          <span class="drag-handle ${canDrag ? '' : 'disabled'}" title="${canDrag ? 'Trascina per spostare' : 'Disattiva i filtri o sola lettura'}">⋮⋮</span>
+          <div class="rank-badge" ${IS_READ_ONLY ? "" : `title="Clicca per spostare direttamente a #" onclick="promptJumpRank('tv', ${origIdx})"`}>#${rankNum}</div>
+          ${!IS_READ_ONLY ? `
+            <div class="move-arrows">
+              <button ${!canDrag || origIdx === 0 ? 'disabled' : ''} onclick="moveRank('tv', ${origIdx}, ${origIdx - 1})" title="Sposta su">▲</button>
+              <button ${!canDrag || origIdx === state.tv.ranked.length - 1 ? 'disabled' : ''} onclick="moveRank('tv', ${origIdx}, ${origIdx + 1})" title="Sposta giù">▼</button>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="item-main-col">
+          <div class="series-title">
+            <span>${escapeHtml(s.title)}</span>
+            ${missingSeasons > 0 ? `<span class="badge st-warn" title="Nuova stagione disponibile!"><span class="long-only">Da aggiornare (${watchedCount}/${s.totalSeasons})</span><span class="short-only">${watchedCount}/${s.totalSeasons}</span></span>` : ""}
+          </div>
+          <div class="series-meta">
+            <span class="badge ${getPlatformClass(s.platform)}">${escapeHtml(s.platform)}</span>
+            <span class="badge series-prod-badge ${getProdClass(s.prodStatus)}">${escapeHtml(s.prodStatus)}</span>
+            ${renderGenreBadges(s.genres, 2)}
+            ${s.bookmark ? `<span class="badge series-bookmark-badge" style="background:rgba(245,158,11,0.12); color:#fde68a;">📌 ${escapeHtml(s.bookmark)}</span>` : ""}
+            ${s.notes ? `<span class="series-notes-inline" style="font-size:11.5px; color:var(--text-dim);">· ${escapeHtml(s.notes)}</span>` : ""}
+          </div>
+        </div>
+
+        <div class="item-sub-col">
+          <div class="seasons-wrap">
+            ${seasonChips}
+            ${!IS_READ_ONLY ? `<button class="season-add-btn" title="Aggiungi nuova stagione vista" onclick="addSeason('ranked', '${s.id}')">+ S${(s.seasons||[]).length + 1}</button>` : ""}
+          </div>
+          <div class="seasons-summary">
+            <span class="long-only">Viste ${watchedCount}/${s.totalSeasons || watchedCount} stagioni · <strong>${totalViews} visioni totali</strong></span>
+            <span class="short-only">${watchedCount}/${s.totalSeasons || watchedCount} stag.</span>
+          </div>
+        </div>
+
+        <div class="rating-box" ${IS_READ_ONLY ? "" : `onclick="openEditTvModal('ranked', '${s.id}')" title="Clicca per modificare voto e dettagli"`}>
+          <div class="mini-bars" title="Trama ${c.trama} | Personaggi ${c.personaggi} | Ritmo ${c.ritmo} | Regia ${c.regia}">
+            <div class="mini-bar" style="height:${barH(c.trama)}px; background:#60a5fa;"></div>
+            <div class="mini-bar" style="height:${barH(c.personaggi)}px; background:#34d399;"></div>
+            <div class="mini-bar" style="height:${barH(c.ritmo)}px; background:#fbbf24;"></div>
+            <div class="mini-bar" style="height:${barH(c.regia)}px; background:#c084fc;"></div>
+          </div>
+          <div class="score-pill">${(s.score || 0).toFixed(1)}</div>
+          <div class="tier-badge tier-${s.tier || 'C'}">${s.tier || 'C'}</div>
+        </div>
+
+        <div class="row-actions">
+          ${!IS_READ_ONLY ? `<button class="btn btn-sm btn-edit-row" onclick="openEditTvModal('ranked', '${s.id}')" title="Modifica"><span class="btn-edit-label">Modifica</span><span class="btn-edit-icon">✎</span></button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  return controls + `<div class="rank-list">${rowsHtml || `<div class="info-card">Nessuna serie trovata con questi filtri.</div>`}</div>`;
+}
+
+function renderTvWatchlistTab() {
+  const wlPlatforms = ["Tutte", "Netflix", "Max (HBO)", "Prime Video", "Disney+", "Apple TV+", "Paramount+", "Sky"];
+  let filtered = state.tv.watchlist;
+  if (tvFilters.wlPlatform !== "Tutte") {
+    filtered = filtered.filter(s => (s.platform || "").includes(tvFilters.wlPlatform));
+  }
+
+  const headerBar = `
+    <div class="controls-bar" style="justify-content:space-between;">
+      <div class="platform-pills" style="margin-bottom:0;">
+        ${wlPlatforms.map(p => {
+          const cnt = p === "Tutte" ? state.tv.watchlist.length : state.tv.watchlist.filter(s => (s.platform||"").includes(p)).length;
+          return `<button class="pill ${tvFilters.wlPlatform===p?'active':''}" onclick="tvFilters.wlPlatform='${p}'; renderAll();">${p} (${cnt})</button>`;
+        }).join("")}
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-sm ${tvFilters.watchlistView==='kanban'?'btn-primary':''}" onclick="tvFilters.watchlistView='kanban'; renderAll();">Vista Piattaforme</button>
+        <button class="btn btn-sm ${tvFilters.watchlistView==='list'?'btn-primary':''}" onclick="tvFilters.watchlistView='list'; renderAll();">Vista Lista</button>
+      </div>
+    </div>
+  `;
+
+  if (tvFilters.watchlistView === "kanban" && tvFilters.wlPlatform === "Tutte") {
+    const groups = ["Netflix", "Max (HBO)", "Prime Video", "Disney+", "Apple TV+", "Paramount+", "Sky"];
+    const cols = groups.map(g => {
+      const list = state.tv.watchlist.filter(s => {
+        if (g === "Prime Video") return s.platform === "Prime Video" || s.platform.includes("Prime Video");
+        return s.platform === g;
+      });
+      if (list.length === 0) return "";
+      return `
+        <div class="kanban-col">
+          <div class="kanban-header">
+            <span class="badge ${getPlatformClass(g)}" style="font-size:12.5px;">${g}</span>
+            <span style="color:var(--text-muted); font-size:12px;">${list.length} serie</span>
+          </div>
+          ${list.map(s => renderTvWatchlistCard(s)).join("")}
+        </div>
+      `;
+    }).join("");
+    return headerBar + `<div class="kanban-grid">${cols}</div>`;
+  }
+
+  return headerBar + `<div class="cards-grid">${filtered.map(s => renderTvWatchlistCard(s)).join("")}</div>`;
+}
+
+function renderTvWatchlistCard(s) {
+  const watched = calcUniqueWatched(s);
+  const total = s.totalSeasons || 1;
+  const hasEpProgress = s.totalEpisodes && s.episodesWatched !== undefined;
+  const pct = hasEpProgress
+    ? Math.min(100, Math.round((s.episodesWatched / s.totalEpisodes) * 100))
+    : Math.min(100, Math.round((watched / total) * 100));
+
+  return `
+    <div class="wl-card">
+      <div class="wl-card-title">${escapeHtml(s.title)}</div>
+      <div class="series-meta">
+        <span class="badge ${getPlatformClass(s.platform)}">${escapeHtml(s.platform)}</span>
+        <span class="badge series-prod-badge ${getProdClass(s.prodStatus)}">${escapeHtml(s.prodStatus)}</span>
+        ${renderGenreBadges(s.genres, 2)}
+        ${!hasEpProgress ? `<span class="badge" style="background:rgba(255,255,255,0.06); color:var(--text-muted);">${total} ${total===1?'stagione':'stagioni'}</span>` : ""}
+      </div>
+      ${s.prodStatus === "Cancellata" ? `<div class="wl-warn" style="font-size:11.5px; color:#fca5a5; margin-top:6px;">⚠ Attenzione: serie cancellata</div>` : ""}
+      ${(hasEpProgress || watched > 0) ? `
+        <div class="wl-progress" style="margin-top:8px;">
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);">
+            <span>Progresso parziale</span>
+            <span>${hasEpProgress ? `${s.episodesWatched} / ${s.totalEpisodes} episodi` : `${watched} / ${total} stagioni`}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      ` : ""}
+      ${s.bookmark ? `<div class="wl-notes" style="font-size:11.5px; color:#fcd34d; margin-top:5px;">📌 ${escapeHtml(s.bookmark)}</div>` : ""}
+      ${s.notes ? `<div class="wl-notes" style="font-size:11.5px; color:var(--text-dim); margin-top:4px;">${escapeHtml(s.notes)}</div>` : ""}
+      ${!IS_READ_ONLY ? `
+        <div class="wl-card-actions">
+          <button class="btn btn-xs btn-primary" onclick="promoteTvToRanked('${s.id}')">✓ Vista → Classifica</button>
+          <button class="btn btn-xs" onclick="openEditTvModal('watchlist', '${s.id}')">Modifica</button>
+          <button class="btn btn-xs btn-danger" onclick="moveItem('tv', 'watchlist', '${s.id}', 'dropped')">Abbandona</button>
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+function renderTvRadarTab() {
+  const { updates, ongoing } = getRadarItems();
+  return `
+    <div class="banner-info" style="margin-bottom:16px;">
+      <span><strong>La tua regola Rewatch integrata:</strong> Fino alla stagione 4 rewatch delle stagioni precedenti; dalla 5 o stagione finale <strong>rewatch totale</strong>.</span>
+    </div>
+
+    <h3 style="margin:0 0 10px; font-size:15px;">Nuove stagioni da recuperare (${updates.length})</h3>
+    <div class="cards-grid" style="margin-bottom:24px;">
+      ${updates.length ? updates.map(u => `
+        <div class="info-card urgent">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <div class="series-title">${escapeHtml(u.series.title)}</div>
+              <div class="series-meta">
+                <span class="badge ${getPlatformClass(u.series.platform)}">${escapeHtml(u.series.platform)}</span>
+                <span class="badge ${getProdClass(u.series.prodStatus)}">${escapeHtml(u.series.prodStatus)}</span>
+              </div>
+            </div>
+            <span class="badge st-warn">${u.watched} / ${u.total}</span>
+          </div>
+          <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" style="width:${Math.round((u.watched/u.total)*100)}%; background:var(--gold);"></div></div>
+          <div style="font-size:12.5px; color:#fde68a; margin:8px 0;">${escapeHtml(u.hint ? u.hint.text : '')}</div>
+          ${u.series.notes ? `<div style="font-size:11.5px; color:var(--text-dim); margin-bottom:8px;">${escapeHtml(u.series.notes)}</div>` : ""}
+          ${!IS_READ_ONLY ? `
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-xs btn-primary" onclick="addSeason('${u.list}', '${u.series.id}')">+ Segna S${u.watched+1} vista</button>
+              <button class="btn btn-xs" onclick="openEditTvModal('${u.list}', '${u.series.id}')">Apri Scheda</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("") : `<div class="info-card">Sei in pari con tutte le serie iniziate!</div>`}
+    </div>
+
+    <h3 style="margin:0 0 10px; font-size:15px;">Serie in corso attualmente in pari (${ongoing.length})</h3>
+    <div class="cards-grid">
+      ${ongoing.map(u => `
+        <div class="info-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <div class="series-title">${escapeHtml(u.series.title)}</div>
+              <div class="series-meta">
+                <span class="badge ${getPlatformClass(u.series.platform)}">${escapeHtml(u.series.platform)}</span>
+                <span class="badge st-incorso">In pari ${u.watched}/${u.total}</span>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); margin:8px 0;">${escapeHtml(u.hint ? u.hint.text : '')}</div>
+          ${!IS_READ_ONLY ? `
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-xs" onclick="bumpTotalSeasons('${u.series.id}')">+ Uscita nuova stagione</button>
+              <button class="btn btn-xs" onclick="openEditTvModal('ranked', '${u.series.id}')">Modifica</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderTvDroppedTab() {
+  return `
+    <div class="cards-grid">
+      ${state.tv.dropped.map(s => `
+        <div class="info-card">
+          <div class="series-title">${escapeHtml(s.title)}</div>
+          <div class="series-meta" style="margin-bottom:8px;">
+            <span class="badge ${getPlatformClass(s.platform)}">${escapeHtml(s.platform)}</span>
+            <span class="badge series-prod-badge ${getProdClass(s.prodStatus)}">${escapeHtml(s.prodStatus)}</span>
+            ${renderGenreBadges(s.genres, 2)}
+            <span class="badge st-cancellata">📌 Fermato a: ${escapeHtml(s.bookmark || "N/D")}</span>
+          </div>
+          ${s.notes ? `<p class="wl-notes" style="font-size:12.5px; color:var(--text-muted); margin:6px 0 10px;">${escapeHtml(s.notes)}</p>` : ""}
+          ${!IS_READ_ONLY ? `
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-xs btn-primary" onclick="moveItem('tv', 'dropped', '${s.id}', 'watchlist')">Riprendi in Watchlist</button>
+              <button class="btn btn-xs" onclick="openEditTvModal('dropped', '${s.id}')">Modifica</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderTvStatsTab() {
+  const platCounts = {}, wlPlatCounts = {}, statusCounts = {}, genreCounts = {};
+  state.tv.ranked.forEach(s => {
+    platCounts[s.platform] = (platCounts[s.platform] || 0) + 1;
+    statusCounts[s.prodStatus] = (statusCounts[s.prodStatus] || 0) + 1;
+    (s.genres || []).forEach(g => { genreCounts[g] = (genreCounts[g] || 0) + 1; });
+  });
+  state.tv.watchlist.forEach(s => {
+    wlPlatCounts[s.platform] = (wlPlatCounts[s.platform] || 0) + 1;
+  });
+
+  const topRewatch = [...state.tv.ranked]
+    .map(s => ({ title: s.title, totalViews: calcTotalViews(s), unique: calcUniqueWatched(s) }))
+    .sort((a, b) => b.totalViews - a.totalViews)
+    .slice(0, 10);
+
+  const renderBars = (obj, maxVal) => Object.entries(obj)
+    .sort((a,b) => b[1] - a[1])
+    .map(([k, v]) => `
+      <div class="bar-row">
+        <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(k)}</span>
+        <div class="bar-bg"><div class="bar-fg" style="width:${Math.round((v/maxVal)*100)}%"></div></div>
+        <strong style="text-align:right;">${v}</strong>
+      </div>
+    `).join("");
+
+  const maxPlat = Math.max(...Object.values(platCounts), 1);
+  const maxWl = Math.max(...Object.values(wlPlatCounts), 1);
+  const maxTop = Math.max(...topRewatch.map(x => x.totalViews), 1);
+
+  return `
+    <div class="stats-grid">
+      <div class="info-card">
+        <h3 style="margin-top:0;">Serie Viste per Piattaforma</h3>
+        ${renderBars(platCounts, maxPlat)}
+      </div>
+      <div class="info-card">
+        <h3 style="margin-top:0;">Watchlist pronta per Piattaforma</h3>
+        ${renderBars(wlPlatCounts, maxWl)}
+      </div>
+      <div class="info-card">
+        <h3 style="margin-top:0;">Stato Produzione (Classifica)</h3>
+        ${renderBars(statusCounts, Math.max(...Object.values(statusCounts), 1))}
+      </div>
+      <div class="info-card">
+        <h3 style="margin-top:0;">Serie in Classifica per Genere</h3>
+        ${Object.keys(genreCounts).length ? renderBars(genreCounts, Math.max(...Object.values(genreCounts), 1)) : `<p style="color:var(--text-muted);">Nessun genere assegnato ancora. Apri "Modifica" su una serie per aggiungerli.</p>`}
+      </div>
+      <div class="info-card">
+        <h3 style="margin-top:0;">Top 10 per Stagioni Totali Viste (incl. Rewatch)</h3>
+        ${topRewatch.map(x => `
+          <div class="bar-row">
+            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(x.title)}">${escapeHtml(x.title)}</span>
+            <div class="bar-bg"><div class="bar-fg" style="width:${Math.round((x.totalViews/maxTop)*100)}%; background:linear-gradient(90deg, #f59e0b, #ef4444);"></div></div>
+            <strong style="text-align:right;">${x.totalViews} <span style="color:var(--text-dim); font-weight:400;">(${x.unique})</span></strong>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+/* ==================== FILM RENDERERS ==================== */
+function renderMoviesRankedTab() {
+  const isDefaultOrder = movieFilters.sortBy === "rank"
+    && movieFilters.search.trim() === ""
+    && movieFilters.priority === "Tutte"
+    && movieFilters.scoreFilter === "Tutti"
+    && movieFilters.platform === "Tutte"
+    && movieFilters.genre === "Tutti";
+  const canDrag = !IS_READ_ONLY && isDefaultOrder;
+
+  let items = state.movies.ranked.map((m, idx) => ({ m, origIdx: idx }));
+
+  if (movieFilters.search.trim()) {
+    const q = movieFilters.search.trim().toLowerCase();
+    items = items.filter(x =>
+      x.m.title.toLowerCase().includes(q)
+      || (x.m.notes || "").toLowerCase().includes(q)
+      || (x.m.director || "").toLowerCase().includes(q)
+      || String(x.m.year || "").includes(q)
+      || (x.m.genres || []).some(g => g.toLowerCase().includes(q))
+    );
+  }
+  if (movieFilters.priority !== "Tutte") {
+    if (movieFilters.priority === "Senza") items = items.filter(x => !x.m.priority);
+    else items = items.filter(x => x.m.priority === movieFilters.priority);
+  }
+  if (movieFilters.scoreFilter === "Votati") {
+    items = items.filter(x => x.m.score !== null && x.m.score !== undefined);
+  } else if (movieFilters.scoreFilter === "NonVotati") {
+    items = items.filter(x => x.m.score === null || x.m.score === undefined);
+  } else if (movieFilters.scoreFilter === "Top8") {
+    items = items.filter(x => (x.m.score || 0) >= 8);
+  }
+  if (movieFilters.platform !== "Tutte") {
+    if (movieFilters.platform === "Altro") items = items.filter(x => x.m.platform && !["Cinema","Netflix","Prime Video","Disney+","Max (HBO)","Apple TV+","Paramount+","Sky"].includes(x.m.platform));
+    else items = items.filter(x => (x.m.platform || "") === movieFilters.platform);
+  }
+  if (movieFilters.genre !== "Tutti") {
+    if (movieFilters.genre === "Senza") items = items.filter(x => !x.m.genres || x.m.genres.length === 0);
+    else items = items.filter(x => (x.m.genres || []).includes(movieFilters.genre));
+  }
+
+  if (movieFilters.sortBy === "score") {
+    items.sort((a, b) => (b.m.score ?? -1) - (a.m.score ?? -1));
+  } else if (movieFilters.sortBy === "title") {
+    items.sort((a, b) => a.m.title.localeCompare(b.m.title, "it"));
+  } else if (movieFilters.sortBy === "year") {
+    items.sort((a, b) => (b.m.year ?? 0) - (a.m.year ?? 0));
+  } else if (movieFilters.sortBy === "lastWatched") {
+    items.sort((a, b) => (b.m.lastWatched || "").localeCompare(a.m.lastWatched || ""));
+  } else if (movieFilters.sortBy === "rewatch") {
+    items.sort((a, b) => (b.m.rewatches || 1) - (a.m.rewatches || 1));
+  }
+
+  const totalCount = items.length;
+  const pageSize = movieFilters.pageSize === 0 ? Math.max(totalCount, 1) : movieFilters.pageSize;
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+  if (movieFilters.page > totalPages) movieFilters.page = totalPages;
+  if (movieFilters.page < 1) movieFilters.page = 1;
+  const startIdx = (movieFilters.page - 1) * pageSize;
+  const endIdx = Math.min(startIdx + pageSize, totalCount);
+  const pageItems = items.slice(startIdx, endIdx);
+
+  const movieGenres = getAllGenres("movies");
+
+  const controls = `
+    <div class="controls-bar">
+      <div class="search-wrap">
+        <input class="input-ctrl" type="text" placeholder="Cerca tra i 500+ film, genere, anno..." value="${escapeHtml(movieFilters.search)}" oninput="movieFilters.search=this.value; movieFilters.page=1; renderAllPreserveFocus(this);">
+      </div>
+      <select class="select-ctrl" onchange="movieFilters.priority=this.value; movieFilters.page=1; renderAll();">
+        <option value="Tutte" ${movieFilters.priority==="Tutte"?'selected':''}>Fascia: Tutte</option>
+        ${MOVIE_PRIORITIES.map(p => `<option value="${p}" ${movieFilters.priority===p?'selected':''}>Fascia ${p}</option>`).join("")}
+        <option value="Senza" ${movieFilters.priority==="Senza"?'selected':''}>Senza fascia</option>
+      </select>
+      <select class="select-ctrl" onchange="movieFilters.genre=this.value; movieFilters.page=1; renderAll();">
+        <option value="Tutti" ${movieFilters.genre==="Tutti"?'selected':''}>Genere: Tutti</option>
+        <option value="Senza" ${movieFilters.genre==="Senza"?'selected':''}>Senza genere</option>
+        ${movieGenres.map(g => `<option value="${escapeHtml(g)}" ${movieFilters.genre===g?'selected':''}>${escapeHtml(g)}</option>`).join("")}
+      </select>
+      <select class="select-ctrl" onchange="movieFilters.scoreFilter=this.value; movieFilters.page=1; renderAll();">
+        <option value="Tutti" ${movieFilters.scoreFilter==="Tutti"?'selected':''}>Voti: Tutti</option>
+        <option value="Votati" ${movieFilters.scoreFilter==="Votati"?'selected':''}>Solo con voto</option>
+        <option value="NonVotati" ${movieFilters.scoreFilter==="NonVotati"?'selected':''}>Senza voto</option>
+        <option value="Top8" ${movieFilters.scoreFilter==="Top8"?'selected':''}>Voto ≥ 8.0</option>
+      </select>
+      <select class="select-ctrl" onchange="movieFilters.sortBy=this.value; movieFilters.page=1; renderAll();">
+        <option value="rank" ${movieFilters.sortBy==="rank"?'selected':''}>Ordine Archivio (#)</option>
+        <option value="score" ${movieFilters.sortBy==="score"?'selected':''}>Ordina per Voto ↓</option>
+        <option value="title" ${movieFilters.sortBy==="title"?'selected':''}>Ordina per Titolo A–Z</option>
+        <option value="year" ${movieFilters.sortBy==="year"?'selected':''}>Ordina per Anno ↓</option>
+        <option value="lastWatched" ${movieFilters.sortBy==="lastWatched"?'selected':''}>Ultima Visione ↓</option>
+        <option value="rewatch" ${movieFilters.sortBy==="rewatch"?'selected':''}>Ordina per Rewatch ↓</option>
+      </select>
+      <select class="select-ctrl" onchange="movieFilters.pageSize=parseInt(this.value,10); movieFilters.page=1; renderAll();">
+        <option value="50" ${movieFilters.pageSize===50?'selected':''}>50 / pagina</option>
+        <option value="100" ${movieFilters.pageSize===100?'selected':''}>100 / pagina</option>
+        <option value="0" ${movieFilters.pageSize===0?'selected':''}>Mostra tutti</option>
+      </select>
+      ${!isDefaultOrder ? `<button class="btn btn-sm" onclick="resetMovieFilters()">Reset Filtri</button>` : ""}
+    </div>
+    ${!IS_READ_ONLY ? (!isDefaultOrder ? `
+      <div class="banner-info">
+        <span>Modalità filtro/ordinamento attiva: il <strong>Drag &amp; Drop</strong> è disattivato per evitare errori di posizione.</span>
+        <button class="btn btn-xs btn-primary" onclick="resetMovieFilters()">Torna a Drag &amp; Drop</button>
+      </div>
+    ` : `
+      <div class="banner-info" style="background:rgba(255,255,255,0.03); border-color:var(--border); color:var(--text-muted);">
+        <span><strong>Suggerimento per liste lunghe:</strong> Clicca sul badge <strong>#</strong> di qualsiasi film per spostarlo direttamente a un'altra posizione (es. dal #340 al #12), oppure clicca su <strong>Visto ×1</strong> per segnare i rewatch.</span>
+      </div>
+    `) : ""}
+  `;
+
+  const paginationHtml = totalPages > 1 ? `
+    <div class="pagination-bar">
+      <span>Mostrati <strong>${totalCount ? startIdx + 1 : 0}–${endIdx}</strong> di <strong>${totalCount}</strong> film (Pagina ${movieFilters.page} di ${totalPages})</span>
+      <div class="pagination-btns">
+        <button class="btn btn-xs" ${movieFilters.page <= 1 ? 'disabled' : ''} onclick="setMoviePage(1)">«</button>
+        <button class="btn btn-xs" ${movieFilters.page <= 1 ? 'disabled' : ''} onclick="setMoviePage(${movieFilters.page - 1})">‹ Prec</button>
+        <button class="btn btn-xs" ${movieFilters.page >= totalPages ? 'disabled' : ''} onclick="setMoviePage(${movieFilters.page + 1})">Succ ›</button>
+        <button class="btn btn-xs" ${movieFilters.page >= totalPages ? 'disabled' : ''} onclick="setMoviePage(${totalPages})">»</button>
+      </div>
+    </div>
+  ` : (totalCount > 0 ? `<div class="pagination-bar"><span>Totale visualizzati: <strong>${totalCount}</strong> film</span></div>` : "");
+
+  const rowsHtml = pageItems.map(({ m, origIdx }) => {
+    const rankNum = origIdx + 1;
+    const podiumCls = rankNum === 1 ? "podium-1" : rankNum === 2 ? "podium-2" : rankNum === 3 ? "podium-3" : "";
+    const rw = m.rewatches || 1;
+    const rwCls = rw === 2 ? "rw-2" : rw === 3 ? "rw-3" : rw >= 4 ? "rw-high" : "";
+    const hasScore = m.score !== null && m.score !== undefined && !isNaN(m.score);
+    const scoreStr = hasScore ? Number(m.score).toFixed(Number.isInteger(Number(m.score)) ? 1 : 2).replace(/\.00$/, ".0") : "—";
+
+    return `
+      <div class="rank-row movie-row ${podiumCls}"
+           draggable="${canDrag}"
+           data-idx="${origIdx}"
+           ${canDrag ? `ondragstart="handleDragStart(event, 'movies', ${origIdx})" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'movies', ${origIdx})" ondragend="handleDragEnd(event)"` : ""}>
+        <div class="rank-pos-col">
+          <span class="drag-handle ${canDrag ? '' : 'disabled'}" title="${canDrag ? 'Trascina per spostare' : 'Disattiva i filtri per trascinare'}">⋮⋮</span>
+          <div class="rank-badge" ${IS_READ_ONLY ? "" : `title="Clicca per spostare direttamente a #" onclick="promptJumpRank('movies', ${origIdx})"`}>#${rankNum}</div>
+          ${!IS_READ_ONLY ? `
+            <div class="move-arrows">
+              <button ${!canDrag || origIdx === 0 ? 'disabled' : ''} onclick="moveRank('movies', ${origIdx}, ${origIdx - 1})" title="Sposta su">▲</button>
+              <button ${!canDrag || origIdx === state.movies.ranked.length - 1 ? 'disabled' : ''} onclick="moveRank('movies', ${origIdx}, ${origIdx + 1})" title="Sposta giù">▼</button>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="item-main-col">
+          <div class="series-title">
+            <span>${escapeHtml(m.title)}</span>
+          </div>
+          <div class="series-meta">
+            ${m.year ? `<span class="badge" style="background:rgba(255,255,255,0.06); color:var(--text-muted);">${m.year}</span>` : ""}
+            ${m.platform ? `<span class="badge ${getPlatformClass(m.platform)}">${escapeHtml(m.platform)}</span>` : ""}
+            ${renderGenreBadges(m.genres, 2)}
+            ${m.lastWatched ? `<span class="badge st-conclusa movie-lastwatched-badge">Ultima: ${escapeHtml(m.lastWatched)}</span>` : ""}
+            ${m.director ? `<span class="series-director-inline" style="font-size:11.5px; color:var(--text-muted);">· ${escapeHtml(m.director)}</span>` : ""}
+            ${m.notes ? `<span class="series-notes-inline" style="font-size:11.5px; color:var(--text-dim);">· ${escapeHtml(m.notes)}</span>` : ""}
+          </div>
+        </div>
+
+        <div class="item-sub-col">
+          <span class="season-chip ${rwCls} ${rw <= 1 ? 'movie-rw-single' : ''}"
+                ${IS_READ_ONLY ? "" : `title="Click: +1 rewatch · Shift+Click: -1" onclick="bumpMovieRewatch(event, '${m.id}')"`}>
+            <span class="long-only">Visioni ×${rw}</span>
+            <span class="short-only">×${rw}</span>
+          </span>
+        </div>
+
+        <div class="rating-box" ${IS_READ_ONLY ? "" : `onclick="openEditMovieModal('ranked', '${m.id}')" title="Clicca per modificare voto, fascia e dettagli"`}>
+          <div class="score-pill ${hasScore ? '' : 'empty'}">${scoreStr}</div>
+          <div class="tier-badge ${m.priority ? 'prio-' + m.priority : 'tier-none'}">${m.priority || '—'}</div>
+        </div>
+
+        <div class="row-actions">
+          ${!IS_READ_ONLY ? `<button class="btn btn-sm btn-edit-row" onclick="openEditMovieModal('ranked', '${m.id}')" title="Modifica"><span class="btn-edit-label">Modifica</span><span class="btn-edit-icon">✎</span></button>` : ""}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  return controls + paginationHtml + `<div class="rank-list">${rowsHtml || `<div class="info-card">Nessun film trovato con questi filtri.</div>`}</div>` + (totalPages > 1 ? paginationHtml : "");
+}
+
+function setMoviePage(p) {
+  movieFilters.page = p;
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderMoviesWatchlistTab() {
+  const list = state.movies.watchlist;
+  return `
+    <div class="banner-info" style="margin-bottom:14px;">
+      <span>Film da vedere dalla tua lista (<strong>${list.length} titoli</strong>). Quando ne guardi uno, clicca <strong>✓ Visto → Archivio</strong> per spostarlo in classifica e assegnargli voto e fascia.</span>
+    </div>
+    <div class="cards-grid">
+      ${list.length ? list.map(m => `
+        <div class="wl-card">
+          <div class="wl-card-title">${escapeHtml(m.title)}</div>
+          <div class="series-meta">
+            ${m.year ? `<span class="badge" style="background:rgba(255,255,255,0.06); color:var(--text-muted);">${m.year}</span>` : ""}
+            ${m.platform ? `<span class="badge ${getPlatformClass(m.platform)}">${escapeHtml(m.platform)}</span>` : ""}
+            ${renderGenreBadges(m.genres, 2)}
+            ${m.priority ? `<span class="badge prio-${m.priority}">Fascia ${m.priority}</span>` : ""}
+          </div>
+          ${m.notes ? `<div class="wl-notes" style="font-size:11.5px; color:var(--text-dim); margin-top:6px;">${escapeHtml(m.notes)}</div>` : ""}
+          ${!IS_READ_ONLY ? `
+            <div class="wl-card-actions">
+              <button class="btn btn-xs btn-primary" onclick="promoteMovieToRanked('${m.id}')">✓ Visto → Archivio</button>
+              <button class="btn btn-xs" onclick="openEditMovieModal('watchlist', '${m.id}')">Modifica</button>
+              <button class="btn btn-xs btn-danger" onclick="moveItem('movies', 'watchlist', '${m.id}', 'dropped')">Abbandona</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("") : `<div class="info-card">La watchlist film è vuota.</div>`}
+    </div>
+  `;
+}
+
+function renderMoviesDroppedTab() {
+  const list = state.movies.dropped;
+  return `
+    <div class="cards-grid">
+      ${list.length ? list.map(m => `
+        <div class="info-card">
+          <div class="series-title">${escapeHtml(m.title)}</div>
+          <div class="series-meta" style="margin-bottom:8px;">
+            ${m.year ? `<span class="badge" style="background:rgba(255,255,255,0.06); color:var(--text-muted);">${m.year}</span>` : ""}
+            ${m.platform ? `<span class="badge ${getPlatformClass(m.platform)}">${escapeHtml(m.platform)}</span>` : ""}
+            ${renderGenreBadges(m.genres, 2)}
+          </div>
+          ${m.notes ? `<p class="wl-notes" style="font-size:12.5px; color:var(--text-muted); margin:6px 0 10px;">${escapeHtml(m.notes)}</p>` : ""}
+          ${!IS_READ_ONLY ? `
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-xs btn-primary" onclick="moveItem('movies', 'dropped', '${m.id}', 'watchlist')">Riprendi in Watchlist</button>
+              <button class="btn btn-xs" onclick="openEditMovieModal('dropped', '${m.id}')">Modifica</button>
+            </div>
+          ` : ""}
+        </div>
+      `).join("") : `<div class="info-card">Nessun film abbandonato registrato.</div>`}
+    </div>
+  `;
+}
+
+function renderMoviesStatsTab() {
+  const movies = state.movies.ranked;
+  const prioCounts = { A: 0, B: 0, C: 0, D: 0, E: 0, "Senza fascia": 0 };
+  const decades = {};
+  const genreCounts = {};
+  movies.forEach(m => {
+    if (m.priority && prioCounts[m.priority] !== undefined) prioCounts[m.priority]++;
+    else prioCounts["Senza fascia"]++;
+    if (m.year) {
+      const dec = Math.floor(m.year / 10) * 10 + "s";
+      decades[dec] = (decades[dec] || 0) + 1;
+    }
+    (m.genres || []).forEach(g => { genreCounts[g] = (genreCounts[g] || 0) + 1; });
+  });
+
+  const topRated = movies
+    .filter(m => m.score !== null && m.score !== undefined && !isNaN(m.score))
+    .sort((a, b) => Number(b.score) - Number(a.score))
+    .slice(0, 12);
+
+  const recentWatched = movies
+    .filter(m => m.lastWatched)
+    .sort((a, b) => b.lastWatched.localeCompare(a.lastWatched))
+    .slice(0, 10);
+
+  const maxPrio = Math.max(...Object.values(prioCounts), 1);
+  const maxDec = Math.max(...Object.values(decades), 1);
+  const maxGen = Math.max(...Object.values(genreCounts), 1);
+
+  return `
+    <div class="stats-grid">
+      <div class="info-card">
+        <h3 style="margin-top:0;">Distribuzione per Fascia / Priorità</h3>
+        ${Object.entries(prioCounts).map(([k, v]) => `
+          <div class="bar-row">
+            <span>${k === "Senza fascia" ? k : "Fascia " + k}</span>
+            <div class="bar-bg"><div class="bar-fg" style="width:${Math.round((v/maxPrio)*100)}%"></div></div>
+            <strong style="text-align:right;">${v}</strong>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="info-card">
+        <h3 style="margin-top:0;">Film Votati Top (${topRated.length})</h3>
+        ${topRated.length ? topRated.map(m => `
+          <div class="bar-row">
+            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(m.title)}">${escapeHtml(m.title)}</span>
+            <div class="bar-bg"><div class="bar-fg" style="width:${Math.round((Number(m.score)/10)*100)}%; background:linear-gradient(90deg, #f59e0b, #10b981);"></div></div>
+            <strong style="text-align:right;">${Number(m.score).toFixed(2).replace(/\.00$/, ".0")}</strong>
+          </div>
+        `).join("") : `<p style="color:var(--text-muted);">Nessun voto inserito.</p>`}
+      </div>
+
+      <div class="info-card">
+        <h3 style="margin-top:0;">Distribuzione per Decennio (tra quelli con anno)</h3>
+        ${Object.entries(decades).sort((a,b) => a[0].localeCompare(b[0])).map(([k, v]) => `
+          <div class="bar-row">
+            <span>${k}</span>
+            <div class="bar-bg"><div class="bar-fg" style="width:${Math.round((v/maxDec)*100)}%; background:linear-gradient(90deg, #06b6d4, #3b82f6);"></div></div>
+            <strong style="text-align:right;">${v}</strong>
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="info-card">
+        <h3 style="margin-top:0;">Film in Archivio per Genere</h3>
+        ${Object.keys(genreCounts).length ? Object.entries(genreCounts).sort((a,b) => b[1] - a[1]).map(([k, v]) => `
+          <div class="bar-row">
+            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(k)}</span>
+            <div class="bar-bg"><div class="bar-fg" style="width:${Math.round((v/maxGen)*100)}%; background:linear-gradient(90deg, #8b5cf6, #ec4899);"></div></div>
+            <strong style="text-align:right;">${v}</strong>
+          </div>
+        `).join("") : `<p style="color:var(--text-muted);">Nessun genere assegnato ancora. Apri "Modifica" su un film per aggiungerli.</p>`}
+      </div>
+
+      <div class="info-card">
+        <h3 style="margin-top:0;">Ultime Visioni Registrate</h3>
+        ${recentWatched.length ? recentWatched.map(m => `
+          <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:12.5px;">
+            <span style="font-weight:600;">${escapeHtml(m.title)}</span>
+            <span class="badge st-conclusa">${escapeHtml(m.lastWatched)}</span>
+          </div>
+        `).join("") : `<p style="color:var(--text-muted);">Nessuna data di visione registrata.</p>`}
+      </div>
+    </div>
+  `;
+}
+
+/* ==================== DRAG & DROP / SHARED ACTIONS ==================== */
+function handleDragStart(e, sec, idx) {
+  if (IS_READ_ONLY) return;
+  dragSrcIndex = idx;
+  dragSection = sec;
+  e.dataTransfer.effectAllowed = "move";
+  e.currentTarget.classList.add("dragging");
+}
+function handleDragOver(e) {
+  e.preventDefault();
+  const rect = e.currentTarget.getBoundingClientRect();
+  const isTop = (e.clientY - rect.top) < rect.height / 2;
+  e.currentTarget.classList.remove("drag-over-top", "drag-over-bottom");
+  e.currentTarget.classList.add(isTop ? "drag-over-top" : "drag-over-bottom");
+}
+function handleDragLeave(e) {
+  e.currentTarget.classList.remove("drag-over-top", "drag-over-bottom");
+}
+function handleDrop(e, sec, targetIdx) {
+  e.preventDefault();
+  const rect = e.currentTarget.getBoundingClientRect();
+  const isTop = (e.clientY - rect.top) < rect.height / 2;
+  e.currentTarget.classList.remove("drag-over-top", "drag-over-bottom");
+  if (IS_READ_ONLY || dragSrcIndex === null || dragSection !== sec || dragSrcIndex === targetIdx) return;
+
+  const arr = state[sec].ranked;
+  let insertAt = isTop ? targetIdx : targetIdx + 1;
+  const [moved] = arr.splice(dragSrcIndex, 1);
+  if (dragSrcIndex < insertAt) insertAt--;
+  arr.splice(insertAt, 0, moved);
+  dragSrcIndex = null;
+  dragSection = null;
+  saveState();
+  renderAll();
+  showToast(`Spostato "${moved.title}" alla posizione #${insertAt + 1}`);
+}
+function handleDragEnd(e) {
+  e.currentTarget.classList.remove("dragging");
+  document.querySelectorAll(".rank-row").forEach(r => r.classList.remove("drag-over-top", "drag-over-bottom"));
+}
+
+function moveRank(sec, fromIdx, toIdx) {
+  if (IS_READ_ONLY) return;
+  const arr = state[sec].ranked;
+  if (toIdx < 0 || toIdx >= arr.length) return;
+  const [item] = arr.splice(fromIdx, 1);
+  arr.splice(toIdx, 0, item);
+  saveState();
+  renderAll();
+}
+
+function promptJumpRank(sec, fromIdx) {
+  if (IS_READ_ONLY) return;
+  const arr = state[sec].ranked;
+  const item = arr[fromIdx];
+  const ans = prompt(`Sposta "${item.title}" (attualmente #${fromIdx+1}) alla posizione (1 - ${arr.length}):`, String(fromIdx + 1));
+  if (!ans) return;
+  const target = parseInt(ans, 10);
+  if (isNaN(target) || target < 1 || target > arr.length) return;
+  moveRank(sec, fromIdx, target - 1);
+  showToast(`"${item.title}" spostato al #${target}`);
+}
+
+function findItem(sec, listName, id) {
+  return state[sec][listName].find(x => x.id === id);
+}
+
+function bumpSeason(event, listName, id, sIdx) {
+  if (IS_READ_ONLY) return;
+  event.stopPropagation();
+  const s = findItem("tv", listName, id);
+  if (!s) return;
+  if (event.shiftKey) {
+    if (s.seasons[sIdx] > 0) s.seasons[sIdx]--;
+  } else {
+    s.seasons[sIdx]++;
+  }
+  saveState();
+  renderAll();
+}
+
+function addSeason(listName, id) {
+  if (IS_READ_ONLY) return;
+  const s = findItem("tv", listName, id);
+  if (!s) return;
+  if (!Array.isArray(s.seasons)) s.seasons = [];
+  s.seasons.push(1);
+  if ((s.totalSeasons || 0) < s.seasons.length) s.totalSeasons = s.seasons.length;
+  saveState();
+  renderAll();
+  showToast(`Aggiunta Stagione ${s.seasons.length} a "${s.title}"`);
+}
+
+function bumpTotalSeasons(id) {
+  if (IS_READ_ONLY) return;
+  const s = findItem("tv", "ranked", id);
+  if (!s) return;
+  s.totalSeasons = (s.totalSeasons || calcUniqueWatched(s)) + 1;
+  saveState();
+  renderAll();
+  showToast(`"${s.title}" aggiornata a ${s.totalSeasons} stagioni uscite`);
+}
+
+function bumpMovieRewatch(event, id) {
+  if (IS_READ_ONLY) return;
+  event.stopPropagation();
+  const m = findItem("movies", "ranked", id);
+  if (!m) return;
+  const cur = m.rewatches || 1;
+  if (event.shiftKey) {
+    m.rewatches = Math.max(1, cur - 1);
+  } else {
+    m.rewatches = cur + 1;
+  }
+  saveState();
+  renderAll();
+}
+
+function moveItem(sec, fromList, id, toList) {
+  if (IS_READ_ONLY) return;
+  const idx = state[sec][fromList].findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const [item] = state[sec][fromList].splice(idx, 1);
+  state[sec][toList].push(item);
+  saveState();
+  renderAll();
+  showToast(`"${item.title}" spostato`);
+}
+
+function promoteTvToRanked(id) {
+  if (IS_READ_ONLY) return;
+  const idx = state.tv.watchlist.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const [item] = state.tv.watchlist.splice(idx, 1);
+  if (!item.seasons || item.seasons.length === 0) item.seasons = Array(item.totalSeasons || 1).fill(1);
+  if (!item.score) item.score = 7.5;
+  const posStr = prompt(`A che posizione in classifica vuoi inserire "${item.title}"? (1 - ${state.tv.ranked.length + 1})`, String(Math.min(15, state.tv.ranked.length + 1)));
+  let pos = parseInt(posStr, 10);
+  if (isNaN(pos) || pos < 1 || pos > state.tv.ranked.length + 1) pos = state.tv.ranked.length + 1;
+  state.tv.ranked.splice(pos - 1, 0, item);
+  saveState();
+  activeTab = "ranked";
+  renderAll();
+  openEditTvModal("ranked", item.id);
+}
+
+function promoteMovieToRanked(id) {
+  if (IS_READ_ONLY) return;
+  const idx = state.movies.watchlist.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const [item] = state.movies.watchlist.splice(idx, 1);
+  item.rewatches = Math.max(1, item.rewatches || 1);
+  if (!item.lastWatched) item.lastWatched = new Date().toISOString().slice(0, 10);
+  const posStr = prompt(`A che posizione vuoi inserire "${item.title}" nell'archivio film? (1 - ${state.movies.ranked.length + 1})`, "1");
+  let pos = parseInt(posStr, 10);
+  if (isNaN(pos) || pos < 1 || pos > state.movies.ranked.length + 1) pos = state.movies.ranked.length + 1;
+  state.movies.ranked.splice(pos - 1, 0, item);
+  saveState();
+  activeTab = "ranked";
+  movieFilters.page = 1;
+  renderAll();
+  openEditMovieModal("ranked", item.id);
+}
+
+/* ==================== MODALS ==================== */
+let editingCtx = null;
+
+function openNewModal() {
+  if (IS_READ_ONLY) return;
+  if (activeSection === "tv") {
+    editingCtx = { sec: "tv", listName: "ranked", id: null, isNew: true };
+    const blank = {
+      id: "s_" + Date.now(),
+      title: "",
+      platform: "Netflix",
+      prodStatus: "Conclusa",
+      totalSeasons: 1,
+      seasons: [1],
+      tier: "B",
+      score: 7.5,
+      criteria: { trama: 7.5, personaggi: 7.5, ritmo: 7.5, regia: 7.5 },
+      genres: [],
+      bookmark: "",
+      notes: ""
+    };
+    renderEditTvModalContent(blank, "ranked");
+    document.getElementById("modalTitle").textContent = "Aggiungi Nuova Serie TV";
+    document.getElementById("editModal").classList.add("open");
+  } else {
+    editingCtx = { sec: "movies", listName: "ranked", id: null, isNew: true };
+    const blank = {
+      id: "m_" + Date.now(),
+      title: "",
+      score: null,
+      year: new Date().getFullYear(),
+      lastWatched: new Date().toISOString().slice(0, 10),
+      priority: "B",
+      rewatches: 1,
+      platform: "Cinema",
+      director: "",
+      genres: [],
+      notes: ""
+    };
+    renderEditMovieModalContent(blank, "ranked");
+    document.getElementById("modalTitle").textContent = "Aggiungi Nuovo Film";
+    document.getElementById("editModal").classList.add("open");
+  }
+}
+
+function openEditTvModal(listName, id) {
+  if (IS_READ_ONLY) return;
+  const s = findItem("tv", listName, id);
+  if (!s) return;
+  editingCtx = { sec: "tv", listName, id, isNew: false };
+  renderEditTvModalContent(s, listName);
+  document.getElementById("editModal").classList.add("open");
+}
+
+function openEditMovieModal(listName, id) {
+  if (IS_READ_ONLY) return;
+  const m = findItem("movies", listName, id);
+  if (!m) return;
+  editingCtx = { sec: "movies", listName, id, isNew: false };
+  renderEditMovieModalContent(m, listName);
+  document.getElementById("editModal").classList.add("open");
+}
+
+function renderEditTvModalContent(s, currentList) {
+  document.getElementById("modalTitle").textContent = s.title ? `Modifica Serie: ${s.title}` : "Nuova Serie TV";
+  const c = s.criteria || { trama: s.score || 7, personaggi: s.score || 7, ritmo: s.score || 7, regia: s.score || 7 };
+  const rankIdx = currentList === "ranked" ? state.tv.ranked.findIndex(x => x.id === s.id) + 1 : state.tv.ranked.length + 1;
+
+  window.__modalSeasons = [...(s.seasons || [])];
+
+  document.getElementById("modalBody").innerHTML = `
+    <form onsubmit="saveTvModal(event)">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Titolo Serie</label>
+          <input id="m_title" class="input-ctrl" required value="${escapeHtml(s.title)}">
+        </div>
+        <div class="form-group">
+          <label>Lista / Stato Personale</label>
+          <select id="m_list" class="select-ctrl">
+            <option value="ranked" ${currentList==="ranked"?"selected":""}>Classifica (Vista)</option>
+            <option value="watchlist" ${currentList==="watchlist"?"selected":""}>Watchlist (Da vedere / In corso)</option>
+            <option value="dropped" ${currentList==="dropped"?"selected":""}>Abbandonata</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Posizione in Classifica (#)</label>
+          <input id="m_rank" type="number" min="1" max="${state.tv.ranked.length + 1}" class="input-ctrl" value="${rankIdx}">
+        </div>
+        <div class="form-group">
+          <label>Piattaforma Principale</label>
+          <select id="m_platform" class="select-ctrl">
+            ${["Netflix","Max (HBO)","Prime Video","Disney+","Apple TV+","Paramount+","Sky","Prime Video / Netflix","Altro"].map(p => `<option value="${p}" ${s.platform===p?"selected":""}>${p}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Stato Produzione</label>
+          <select id="m_prod" class="select-ctrl">
+            ${PROD_STATUSES.map(st => `<option value="${st}" ${s.prodStatus===st?"selected":""}>${st}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Stagioni totali uscite</label>
+          <input id="m_totalSeasons" type="number" min="1" max="50" class="input-ctrl" value="${s.totalSeasons || 1}">
+        </div>
+        <div class="form-group">
+          <label>Segnalibro episodio (es. S3 E4 / Ep. 68/153)</label>
+          <input id="m_bookmark" class="input-ctrl" placeholder="es. S1 E4" value="${escapeHtml(s.bookmark || "")}">
+        </div>
+        <div class="form-group">
+          <label>Episodi visti (opzionale, per watchlist)</label>
+          <input id="m_epWatched" type="number" min="0" class="input-ctrl" value="${s.episodesWatched !== undefined ? s.episodesWatched : ''}">
+        </div>
+        <div class="form-group">
+          <label>Episodi totali (opzionale)</label>
+          <input id="m_epTotal" type="number" min="0" class="input-ctrl" value="${s.totalEpisodes !== undefined ? s.totalEpisodes : ''}">
+        </div>
+        ${renderGenreSelectorHtml(s.genres || [])}
+
+        <div class="form-group full" style="background:var(--bg); padding:12px; border-radius:10px; border:1px solid var(--border);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <label style="margin:0;">Valutazione Multi-Criterio (0–10)</label>
+            <button type="button" class="btn btn-xs btn-primary" onclick="calcScoreFromCriteria()">Calcola Media Ponderata</button>
+          </div>
+          <div class="slider-row"><span>Trama (30%)</span><input id="m_c_trama" type="range" min="1" max="10" step="0.1" value="${c.trama}" oninput="m_v_trama.textContent=Number(this.value).toFixed(1)"><strong id="m_v_trama">${Number(c.trama).toFixed(1)}</strong></div>
+          <div class="slider-row"><span>Personaggi (30%)</span><input id="m_c_pers" type="range" min="1" max="10" step="0.1" value="${c.personaggi}" oninput="m_v_pers.textContent=Number(this.value).toFixed(1)"><strong id="m_v_pers">${Number(c.personaggi).toFixed(1)}</strong></div>
+          <div class="slider-row"><span>Ritmo (20%)</span><input id="m_c_ritmo" type="range" min="1" max="10" step="0.1" value="${c.ritmo}" oninput="m_v_ritmo.textContent=Number(this.value).toFixed(1)"><strong id="m_v_ritmo">${Number(c.ritmo).toFixed(1)}</strong></div>
+          <div class="slider-row"><span>Regia/Finale (20%)</span><input id="m_c_regia" type="range" min="1" max="10" step="0.1" value="${c.regia}" oninput="m_v_regia.textContent=Number(this.value).toFixed(1)"><strong id="m_v_regia">${Number(c.regia).toFixed(1)}</strong></div>
+          <div style="display:flex; gap:12px; margin-top:10px; align-items:center; flex-wrap:wrap;">
+            <div>
+              <label>Voto Finale</label>
+              <input id="m_score" type="number" min="0" max="10" step="0.1" class="input-ctrl" style="width:90px;" value="${s.score || 0}">
+            </div>
+            <div>
+              <label>Tier</label>
+              <select id="m_tier" class="select-ctrl">
+                ${["S","A","B","C","D"].map(t => `<option value="${t}" ${s.tier===t?"selected":""}>Tier ${t}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label>Rewatch per singola stagione</label>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-xs" onclick="modalAddSeason()">+ Aggiungi Stagione</button>
+              <button type="button" class="btn btn-xs btn-danger" onclick="modalPopSeason()">- Rimuovi ultima</button>
+            </div>
+          </div>
+          <div class="modal-seasons-grid" id="modalSeasonsGrid"></div>
+        </div>
+
+        <div class="form-group full">
+          <label>Note personali</label>
+          <textarea id="m_notes" class="input-ctrl" rows="2">${escapeHtml(s.notes || "")}</textarea>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-top:16px; gap:8px;">
+        ${!editingCtx.isNew ? `<button type="button" class="btn btn-danger" onclick="deleteModalItem()">Elimina serie</button>` : `<span></span>`}
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" onclick="closeEditModal()">Annulla</button>
+          <button type="submit" class="btn btn-primary">Salva Modifiche</button>
+        </div>
+      </div>
+    </form>
+  `;
+  refreshModalSeasonsGrid();
+}
+
+function renderEditMovieModalContent(m, currentList) {
+  document.getElementById("modalTitle").textContent = m.title ? `Modifica Film: ${m.title}` : "Nuovo Film";
+  const rankIdx = currentList === "ranked" ? state.movies.ranked.findIndex(x => x.id === m.id) + 1 : 1;
+
+  document.getElementById("modalBody").innerHTML = `
+    <form onsubmit="saveMovieModal(event)">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Titolo Film</label>
+          <input id="fm_title" class="input-ctrl" required value="${escapeHtml(m.title)}">
+        </div>
+        <div class="form-group">
+          <label>Lista / Stato</label>
+          <select id="fm_list" class="select-ctrl">
+            <option value="ranked" ${currentList==="ranked"?"selected":""}>Archivio / Classifica (Visto)</option>
+            <option value="watchlist" ${currentList==="watchlist"?"selected":""}>Watchlist (Da vedere)</option>
+            <option value="dropped" ${currentList==="dropped"?"selected":""}>Abbandonato</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Posizione in Archivio (#)</label>
+          <input id="fm_rank" type="number" min="1" max="${state.movies.ranked.length + 1}" class="input-ctrl" value="${rankIdx}">
+        </div>
+        <div class="form-group">
+          <label>Voto (0–10, lascia vuoto se non votato)</label>
+          <input id="fm_score" type="number" min="0" max="10" step="0.05" class="input-ctrl" placeholder="es. 8.5" value="${m.score !== null && m.score !== undefined ? m.score : ''}">
+        </div>
+        <div class="form-group">
+          <label>Fascia / Priorità</label>
+          <select id="fm_priority" class="select-ctrl">
+            <option value="" ${!m.priority?"selected":""}>Nessuna fascia</option>
+            ${MOVIE_PRIORITIES.map(p => `<option value="${p}" ${m.priority===p?"selected":""}>Fascia ${p}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Anno uscita</label>
+          <input id="fm_year" type="number" min="1900" max="2035" class="input-ctrl" placeholder="es. 2018" value="${m.year || ''}">
+        </div>
+        <div class="form-group">
+          <label>Data Ultima Visione</label>
+          <input id="fm_lastWatched" type="date" class="input-ctrl" value="${escapeHtml(m.lastWatched || '')}">
+        </div>
+        <div class="form-group">
+          <label>Numero Visioni (Rewatch)</label>
+          <input id="fm_rewatches" type="number" min="0" max="99" class="input-ctrl" value="${m.rewatches !== undefined ? m.rewatches : 1}">
+        </div>
+        <div class="form-group">
+          <label>Piattaforma / Luogo (opzionale)</label>
+          <select id="fm_platform" class="select-ctrl">
+            <option value="" ${!m.platform?"selected":""}>Non specificata</option>
+            ${MOVIE_PLATFORMS.filter(p => p !== "Tutte").map(p => `<option value="${p}" ${m.platform===p?"selected":""}>${p}</option>`).join("")}
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Regista / Saga (opzionale)</label>
+          <input id="fm_director" class="input-ctrl" placeholder="es. Nolan, MCU, Alien..." value="${escapeHtml(m.director || '')}">
+        </div>
+        ${renderGenreSelectorHtml(m.genres || [])}
+        <div class="form-group full">
+          <label>Note personali</label>
+          <textarea id="fm_notes" class="input-ctrl" rows="2">${escapeHtml(m.notes || '')}</textarea>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-top:16px; gap:8px;">
+        ${!editingCtx.isNew ? `<button type="button" class="btn btn-danger" onclick="deleteModalItem()">Elimina film</button>` : `<span></span>`}
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" onclick="closeEditModal()">Annulla</button>
+          <button type="submit" class="btn btn-primary">Salva Modifiche</button>
+        </div>
+      </div>
+    </form>
+  `;
+}
+
+function modalStepSeason(idx, delta) {
+  window.__modalSeasons[idx] = Math.max(0, window.__modalSeasons[idx] + delta);
+  document.getElementById(`m_s_${idx}`).textContent = "×" + window.__modalSeasons[idx];
+}
+function modalAddSeason() {
+  window.__modalSeasons.push(1);
+  refreshModalSeasonsGrid();
+}
+function modalPopSeason() {
+  window.__modalSeasons.pop();
+  refreshModalSeasonsGrid();
+}
+function refreshModalSeasonsGrid() {
+  const g = document.getElementById("modalSeasonsGrid");
+  if (!g) return;
+  g.innerHTML = window.__modalSeasons.map((val, i) => `
+    <div class="modal-season-box">
+      <strong>S${i+1}</strong>
+      <button type="button" class="btn btn-xs" onclick="modalStepSeason(${i}, -1)">-</button>
+      <span id="m_s_${i}" style="min-width:22px; text-align:center;">×${val}</span>
+      <button type="button" class="btn btn-xs" onclick="modalStepSeason(${i}, 1)">+</button>
+    </div>
+  `).join("") || '<span style="color:var(--text-dim); font-size:12px;">Nessuna stagione registrata</span>';
+}
+
+function calcScoreFromCriteria() {
+  const t = parseFloat(document.getElementById("m_c_trama").value);
+  const p = parseFloat(document.getElementById("m_c_pers").value);
+  const r = parseFloat(document.getElementById("m_c_ritmo").value);
+  const g = parseFloat(document.getElementById("m_c_regia").value);
+  const res = +(t*0.3 + p*0.3 + r*0.2 + g*0.2).toFixed(1);
+  document.getElementById("m_score").value = res;
+  const tierSel = document.getElementById("m_tier");
+  if (res >= 9.2) tierSel.value = "S";
+  else if (res >= 8.3) tierSel.value = "A";
+  else if (res >= 7.4) tierSel.value = "B";
+  else if (res >= 6.3) tierSel.value = "C";
+  else tierSel.value = "D";
+}
+
+function saveTvModal(e) {
+  e.preventDefault();
+  const targetList = document.getElementById("m_list").value;
+  const targetRank = Math.max(1, parseInt(document.getElementById("m_rank").value, 10) || 1);
+  let item;
+
+  if (editingCtx.isNew) {
+    item = { id: "s_" + Date.now() };
+  } else {
+    const oldIdx = state.tv[editingCtx.listName].findIndex(x => x.id === editingCtx.id);
+    item = state.tv[editingCtx.listName].splice(oldIdx, 1)[0];
+  }
+
+  item.title = document.getElementById("m_title").value.trim();
+  item.platform = document.getElementById("m_platform").value;
+  item.prodStatus = document.getElementById("m_prod").value;
+  item.totalSeasons = parseInt(document.getElementById("m_totalSeasons").value, 10) || 1;
+  item.bookmark = document.getElementById("m_bookmark").value.trim();
+  item.genres = readGenresFromModal();
+  item.notes = document.getElementById("m_notes").value.trim();
+  const epW = document.getElementById("m_epWatched").value;
+  const epT = document.getElementById("m_epTotal").value;
+  if (epW !== "" && epT !== "") {
+    item.episodesWatched = parseInt(epW, 10);
+    item.totalEpisodes = parseInt(epT, 10);
+  } else {
+    delete item.episodesWatched;
+    delete item.totalEpisodes;
+  }
+  item.score = parseFloat(document.getElementById("m_score").value) || 0;
+  item.tier = document.getElementById("m_tier").value;
+  item.criteria = {
+    trama: parseFloat(document.getElementById("m_c_trama").value),
+    personaggi: parseFloat(document.getElementById("m_c_pers").value),
+    ritmo: parseFloat(document.getElementById("m_c_ritmo").value),
+    regia: parseFloat(document.getElementById("m_c_regia").value)
+  };
+  item.seasons = [...window.__modalSeasons];
+
+  if (targetList === "ranked") {
+    const idx = Math.min(targetRank - 1, state.tv.ranked.length);
+    state.tv.ranked.splice(idx, 0, item);
+  } else {
+    state.tv[targetList].push(item);
+  }
+
+  saveState();
+  closeEditModal();
+  renderAll();
+  showToast(`Salvata serie "${item.title}"`);
+}
+
+function saveMovieModal(e) {
+  e.preventDefault();
+  const targetList = document.getElementById("fm_list").value;
+  const targetRank = Math.max(1, parseInt(document.getElementById("fm_rank").value, 10) || 1);
+  let item;
+
+  if (editingCtx.isNew) {
+    item = { id: "m_" + Date.now() };
+  } else {
+    const oldIdx = state.movies[editingCtx.listName].findIndex(x => x.id === editingCtx.id);
+    item = state.movies[editingCtx.listName].splice(oldIdx, 1)[0];
+  }
+
+  item.title = document.getElementById("fm_title").value.trim();
+  const scVal = document.getElementById("fm_score").value;
+  item.score = scVal === "" ? null : parseFloat(scVal);
+  item.priority = document.getElementById("fm_priority").value;
+  const yrVal = document.getElementById("fm_year").value;
+  item.year = yrVal === "" ? null : parseInt(yrVal, 10);
+  item.lastWatched = document.getElementById("fm_lastWatched").value;
+  item.rewatches = parseInt(document.getElementById("fm_rewatches").value, 10) || 0;
+  item.platform = document.getElementById("fm_platform").value;
+  item.director = document.getElementById("fm_director").value.trim();
+  item.genres = readGenresFromModal();
+  item.notes = document.getElementById("fm_notes").value.trim();
+
+  if (targetList === "ranked") {
+    const idx = Math.min(targetRank - 1, state.movies.ranked.length);
+    state.movies.ranked.splice(idx, 0, item);
+  } else {
+    state.movies[targetList].push(item);
+  }
+
+  saveState();
+  closeEditModal();
+  renderAll();
+  showToast(`Salvato film "${item.title}"`);
+}
+
+function deleteModalItem() {
+  if (!confirm("Eliminare definitivamente questa voce?")) return;
+  const arr = state[editingCtx.sec][editingCtx.listName];
+  const idx = arr.findIndex(x => x.id === editingCtx.id);
+  if (idx !== -1) arr.splice(idx, 1);
+  saveState();
+  closeEditModal();
+  renderAll();
+  showToast("Voce eliminata");
+}
+
+function closeEditModal() {
+  document.getElementById("editModal").classList.remove("open");
+}
+
+/* ==================== EXPORT HTML / JSON / SYNC ==================== */
+function exportHtmlFile(readOnlyMode) {
+  const clone = document.documentElement.cloneNode(true);
+  const clonedShell = clone.querySelector("#appShell");
+  if (clonedShell) clonedShell.classList.remove("compact-mode");
+  ["statsStrip", "tabsBar", "mainContent", "modalBody", "readonlyNotice", "cloudNotice", "topbarActions", "toast"].forEach(id => {
+    const el = clone.querySelector("#" + id);
+    if (el) el.innerHTML = "";
+  });
+  const syncTa = clone.querySelector("#syncTextarea");
+  if (syncTa) { syncTa.value = ""; syncTa.textContent = ""; }
+  clone.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  const toastEl = clone.querySelector("#toast");
+  if (toastEl) toastEl.classList.remove("show");
+
+  const payload = structuredClone(state);
+  payload.savedAt = Date.now();
+  if (!readOnlyMode) {
+    state.savedAt = payload.savedAt;
+    saveState();
+  }
+
+  const cfg = clone.querySelector("#embedded-config");
+  cfg.textContent = "\nwindow.APP_READ_ONLY = " + (readOnlyMode ? "true" : "false")
+    + ";\nwindow.INITIAL_DATA = " + JSON.stringify(payload).replace(/<\//g, "<\\/") + ";\n";
+
+  const finalHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+  const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const dateStr = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = readOnlyMode
+    ? `serie_film_tracker_sola_lettura_${dateStr}.html`
+    : `serie_film_tracker_aggiornato_${dateStr}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(readOnlyMode ? "Copia in Sola Lettura scaricata!" : "File HTML aggiornato scaricato!");
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const dateStr = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `serie_film_backup_${dateStr}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Backup JSON scaricato!");
+}
+
+function applyParsedJson(parsed) {
+  if (parsed && parsed.version === 2 && parsed.tv && parsed.movies) {
+    state = parsed;
+    saveState();
+    renderAll();
+    return true;
+  }
+  if (parsed && Array.isArray(parsed.ranked) && Array.isArray(parsed.watchlist) && Array.isArray(parsed.dropped)) {
+    state.tv = { ranked: parsed.ranked, watchlist: parsed.watchlist, dropped: parsed.dropped };
+    saveState();
+    renderAll();
+    return true;
+  }
+  return false;
+}
+
+function importJSONFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (applyParsedJson(parsed)) showToast("Backup importato con successo!");
+      else alert("File JSON non valido.");
+    } catch (err) {
+      alert("Errore lettura JSON.");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+function openSyncModal() {
+  document.getElementById("syncTextarea").value = JSON.stringify(state);
+  document.getElementById("syncModal").classList.add("open");
+}
+function closeSyncModal() {
+  document.getElementById("syncModal").classList.remove("open");
+}
+function copySyncText() {
+  const ta = document.getElementById("syncTextarea");
+  ta.select();
+  navigator.clipboard.writeText(ta.value).then(() => showToast("JSON copiato negli appunti!"));
+}
+function applySyncText() {
+  try {
+    const parsed = JSON.parse(document.getElementById("syncTextarea").value);
+    if (applyParsedJson(parsed)) {
+      closeSyncModal();
+      showToast("Dati sincronizzati!");
+    } else {
+      alert("Formato JSON non valido.");
+    }
+  } catch (e) {
+    alert("JSON non valido.");
+  }
+}
+
+function resetToDefault() {
+  const extra = (cloudCfg.gistId && cloudCfg.token) ? " ATTENZIONE: sei collegato al Cloud, quindi l\x27operazione svuoterà anche il Gist!" : "";
+  if (!confirm("Ripristinare l\x27archivio allo stato vuoto iniziale?" + extra)) return;
+  state = structuredClone(window.INITIAL_DATA);
+  saveState();
+  renderAll();
+  showToast("Dati ripristinati al file iniziale");
+}
+
+function resetTvFilters() {
+  tvFilters.search = "";
+  tvFilters.platform = "Tutte";
+  tvFilters.prodStatus = "Tutte";
+  tvFilters.tier = "Tutti";
+  tvFilters.genre = "Tutti";
+  tvFilters.sortBy = "rank";
+  renderAll();
+}
+
+function resetMovieFilters() {
+  movieFilters.search = "";
+  movieFilters.priority = "Tutte";
+  movieFilters.scoreFilter = "Tutti";
+  movieFilters.platform = "Tutte";
+  movieFilters.genre = "Tutti";
+  movieFilters.sortBy = "rank";
+  movieFilters.page = 1;
+  renderAll();
+}
+
+function renderAllPreserveFocus(el) {
+  const pos = el.selectionStart;
+  renderAll();
+  const newInput = document.querySelector(".search-wrap input");
+  if (newInput) {
+    newInput.focus();
+    newInput.setSelectionRange(pos, pos);
+  }
+}
+
+
+/* ==================== CLOUD SYNC (GITHUB GIST) ==================== */
+function cleanGistId(raw) {
+  let v = String(raw || "").trim();
+  if (!v) return "";
+  if (v.includes("/")) {
+    v = v.split("/").filter(Boolean).pop() || "";
+  }
+  v = v.replace(/\.js$/i, "").split("?")[0].split("#")[0].trim();
+  return v;
+}
+
+function loadCloudCfg() {
+  if (IS_READ_ONLY) return { gistId: "", token: "", filename: "tracker_data.json" };
+  try {
+    const raw = localStorage.getItem(CLOUD_CFG_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      return {
+        gistId: cleanGistId(p.gistId || ""),
+        token: String(p.token || "").trim(),
+        filename: String(p.filename || "tracker_data.json").trim() || "tracker_data.json"
+      };
+    }
+  } catch (e) {}
+  return { gistId: "", token: "", filename: "tracker_data.json" };
+}
+
+function saveCloudCfg(cfg) {
+  cloudCfg = {
+    gistId: cleanGistId(cfg.gistId),
+    token: String(cfg.token || "").trim(),
+    filename: String(cfg.filename || "tracker_data.json").trim() || "tracker_data.json"
+  };
+  localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+}
+
+function getCloudBtnMeta() {
+  if (!cloudCfg.gistId || !cloudCfg.token) {
+    return { cls: "cloud-unconfigured", label: "☁️ Collega Cloud" };
+  }
+  if (cloudStatus.state === "saving") return { cls: "cloud-saving", label: "☁️ Salvataggio..." };
+  if (cloudStatus.state === "syncing") return { cls: "cloud-saving", label: "☁️ Sync..." };
+  if (cloudStatus.state === "error") return { cls: "cloud-error", label: cloudStatus.text || "☁️ Errore Sync" };
+  return { cls: "cloud-ok", label: cloudStatus.text || "☁️ Sync OK" };
+}
+
+function updateCloudBtnUI() {
+  const btn = document.getElementById("cloudStatusBtn");
+  if (!btn) return;
+  const meta = getCloudBtnMeta();
+  btn.className = "btn cloud-btn " + meta.cls;
+  btn.textContent = meta.label;
+}
+
+function setCloudFeedback(msg, isError) {
+  const box = document.getElementById("cloudModalFeedback");
+  if (!box) return;
+  box.style.display = "block";
+  box.style.background = isError ? "rgba(239,68,68,0.14)" : "rgba(16,185,129,0.14)";
+  box.style.border = isError ? "1px solid rgba(239,68,68,0.45)" : "1px solid rgba(16,185,129,0.45)";
+  box.style.color = isError ? "#fca5a5" : "#6ee7b7";
+  box.textContent = msg;
+}
+
+function openCloudModal() {
+  document.getElementById("cg_gistId").value = cloudCfg.gistId || "";
+  document.getElementById("cg_token").value = cloudCfg.token || "";
+  document.getElementById("cg_filename").value = cloudCfg.filename || "tracker_data.json";
+  const box = document.getElementById("cloudModalFeedback");
+  if (box) box.style.display = "none";
+  document.getElementById("cloudModal").classList.add("open");
+}
+
+function closeCloudModal() {
+  document.getElementById("cloudModal").classList.remove("open");
+}
+
+function toggleCloudTokenVis() {
+  const inp = document.getElementById("cg_token");
+  inp.type = inp.type === "password" ? "text" : "password";
+}
+
+function countAllItems(dataObj) {
+  if (!dataObj || !dataObj.tv || !dataObj.movies) return 0;
+  return (dataObj.tv.ranked?.length || 0)
+    + (dataObj.tv.watchlist?.length || 0)
+    + (dataObj.tv.dropped?.length || 0)
+    + (dataObj.movies.ranked?.length || 0)
+    + (dataObj.movies.watchlist?.length || 0)
+    + (dataObj.movies.dropped?.length || 0);
+}
+
+function formatNowHHMM() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+
+async function pullFromCloud(silent = true) {
+  if (IS_READ_ONLY || !cloudCfg.gistId || !cloudCfg.token) return { ok: false };
+  if (cloudSyncInFlight) return { ok: false, skipped: true };
+  cloudSyncInFlight = true;
+  cloudStatus = { state: "syncing", text: "☁️ Sync..." };
+  updateCloudBtnUI();
+
+  try {
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`, {
+      method: "GET",
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${cloudCfg.token}`
+      },
+      cache: "no-store"
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const gist = await res.json();
+    const files = gist.files || {};
+    let fileObj = files[cloudCfg.filename];
+    if (!fileObj) {
+      const jsonFile = Object.values(files).find(f => f && f.filename && f.filename.endsWith(".json"));
+      fileObj = jsonFile || Object.values(files)[0];
+      if (fileObj && fileObj.filename) {
+        cloudCfg.filename = fileObj.filename;
+        saveCloudCfg(cloudCfg);
+      }
+    }
+    if (!fileObj) throw new Error("Nessun file trovato nel Gist");
+
+    let rawContent = fileObj.content || "";
+    if (fileObj.truncated && fileObj.raw_url) {
+      const rawRes = await fetch(fileObj.raw_url, { cache: "no-store" });
+      if (!rawRes.ok) throw new Error(`Raw HTTP ${rawRes.status}`);
+      rawContent = await rawRes.text();
+    }
+
+    let remote = null;
+    try { remote = JSON.parse(rawContent); } catch (e) { remote = null; }
+
+    const remoteValid = remote && remote.version === 2 && remote.tv && remote.movies;
+    const remoteItems = remoteValid ? countAllItems(remote) : 0;
+    const localItems = countAllItems(state);
+    const remoteTs = Number((remote && remote.savedAt) || 0);
+    const localTs = Number(state.savedAt || 0);
+
+    if (!remoteValid || (remoteItems === 0 && localItems > 0)) {
+      cloudSyncInFlight = false;
+      if (localItems > 0) {
+        return await pushToCloud(silent);
+      } else {
+        cloudStatus = { state: "ok", text: `☁️ Pronto · ${formatNowHHMM()}` };
+        updateCloudBtnUI();
+        return { ok: true, action: "empty" };
+      }
+    }
+
+    if ((localItems === 0 && remoteItems > 0) || (remoteTs > localTs)) {
+      state = remote;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      cloudStatus = { state: "ok", text: `☁️ Sync OK · ${formatNowHHMM()}` };
+      renderAll();
+      if (!silent) showToast("Dati scaricati dal Cloud ☁️");
+      cloudSyncInFlight = false;
+      return { ok: true, action: "pulled" };
+    }
+
+    if (localTs > remoteTs && localItems > 0) {
+      cloudSyncInFlight = false;
+      return await pushToCloud(silent);
+    }
+
+    cloudStatus = { state: "ok", text: `☁️ Sync OK · ${formatNowHHMM()}` };
+    updateCloudBtnUI();
+    cloudSyncInFlight = false;
+    return { ok: true, action: "uptodate" };
+  } catch (err) {
+    cloudSyncInFlight = false;
+    cloudStatus = { state: "error", text: `☁️ Errore (${err.message})` };
+    updateCloudBtnUI();
+    if (!silent) showToast("Errore connessione Cloud: " + err.message);
+    return { ok: false, error: err.message };
+  }
+}
+
+async function pushToCloud(silent = true) {
+  if (IS_READ_ONLY || !cloudCfg.gistId || !cloudCfg.token) return { ok: false };
+  cloudStatus = { state: "saving", text: "☁️ Salvataggio..." };
+  updateCloudBtnUI();
+
+  try {
+    if (!state.savedAt) state.savedAt = Date.now();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.gistId)}`, {
+      method: "PATCH",
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${cloudCfg.token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        files: {
+          [cloudCfg.filename || "tracker_data.json"]: {
+            content: JSON.stringify(state)
+          }
+        }
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    cloudStatus = { state: "ok", text: `☁️ Sync OK · ${formatNowHHMM()}` };
+    updateCloudBtnUI();
+    if (!silent) showToast("Salvato nel Cloud ☁️");
+    return { ok: true, action: "pushed" };
+  } catch (err) {
+    cloudStatus = { state: "error", text: `☁️ Errore (${err.message})` };
+    updateCloudBtnUI();
+    if (!silent) showToast("Errore salvataggio Cloud: " + err.message);
+    return { ok: false, error: err.message };
+  }
+}
+
+function scheduleCloudPush(delayMs = 1000) {
+  clearTimeout(cloudSaveTimer);
+  cloudStatus = { state: "saving", text: "☁️ Salvataggio..." };
+  updateCloudBtnUI();
+  cloudSaveTimer = setTimeout(() => {
+    cloudSaveTimer = null;
+    pushToCloud(true);
+  }, delayMs);
+}
+
+async function saveAndSyncCloud() {
+  const gid = cleanGistId(document.getElementById("cg_gistId").value);
+  const tok = document.getElementById("cg_token").value.trim();
+  const fn = document.getElementById("cg_filename").value.trim() || "tracker_data.json";
+  if (!gid || !tok) {
+    setCloudFeedback("Inserisci sia il Gist ID sia il Token.", true);
+    return;
+  }
+  saveCloudCfg({ gistId: gid, token: tok, filename: fn });
+  document.getElementById("cg_gistId").value = gid;
+  setCloudFeedback("Connessione al Gist in corso...", false);
+  const res = await pullFromCloud(false);
+  if (res.ok) {
+    renderAll();
+    setCloudFeedback("Collegato e sincronizzato con successo!", false);
+    setTimeout(() => closeCloudModal(), 900);
+  } else {
+    setCloudFeedback("Errore: " + (res.error || "controlla Gist ID e Token (permesso gist)."), true);
+  }
+}
+
+async function forcePushCloud() {
+  const gid = cleanGistId(document.getElementById("cg_gistId").value);
+  const tok = document.getElementById("cg_token").value.trim();
+  const fn = document.getElementById("cg_filename").value.trim() || "tracker_data.json";
+  if (!gid || !tok) { setCloudFeedback("Inserisci Gist ID e Token prima.", true); return; }
+  saveCloudCfg({ gistId: gid, token: tok, filename: fn });
+  state.savedAt = Date.now();
+  const res = await pushToCloud(false);
+  if (res.ok) setCloudFeedback("Dati inviati al Cloud con successo!", false);
+  else setCloudFeedback("Errore invio: " + res.error, true);
+}
+
+async function forcePullCloud() {
+  const gid = cleanGistId(document.getElementById("cg_gistId").value);
+  const tok = document.getElementById("cg_token").value.trim();
+  const fn = document.getElementById("cg_filename").value.trim() || "tracker_data.json";
+  if (!gid || !tok) { setCloudFeedback("Inserisci Gist ID e Token prima.", true); return; }
+  saveCloudCfg({ gistId: gid, token: tok, filename: fn });
+  state.savedAt = 0; // forza scaricamento dal Gist
+  const res = await pullFromCloud(false);
+  if (res.ok) setCloudFeedback("Dati scaricati dal Cloud!", false);
+  else setCloudFeedback("Errore scaricamento: " + res.error, true);
+}
+
+function disconnectCloud() {
+  if (!confirm("Scollegare il Cloud da questo dispositivo? I dati locali resteranno intatti.")) return;
+  localStorage.removeItem(CLOUD_CFG_KEY);
+  cloudCfg = { gistId: "", token: "", filename: "tracker_data.json" };
+  cloudStatus = { state: "unconfigured", text: "" };
+  closeCloudModal();
+  renderAll();
+  showToast("Cloud scollegato da questo dispositivo");
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && !IS_READ_ONLY && cloudCfg.gistId && cloudCfg.token && !cloudSaveTimer) {
+    pullFromCloud(true);
+  }
+});
+
+renderAll();
+if (!IS_READ_ONLY && cloudCfg.gistId && cloudCfg.token) {
+  pullFromCloud(true);
+}
+
+</script>
+</body>
+</html>
